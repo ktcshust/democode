@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hành Trình Kho Báu — Bản đồ khám phá (M3 POC)</title>
+<style>
+  :root { --bg:#0f1020; --fog:#1a1c33; --ink:#e9e7df; --muted:#8b90b5;
+          --disc:#ffd36e; --front:#6ee7ff; --aha:#ff7a59; --edge:#3a3f63; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+              font-family:"Segoe UI",system-ui,sans-serif; overflow:hidden; }
+  #map { width:100vw; height:100vh; display:block; cursor:grab; }
+  #map:active { cursor:grabbing; }
+
+  .hud { position:fixed; top:14px; left:16px; z-index:5; max-width:360px; }
+  .hud h1 { font-size:16px; margin:0 0 2px; letter-spacing:.3px; }
+  .hud p  { font-size:12px; margin:0; color:var(--muted); }
+  .counter { margin-top:8px; font-size:13px; }
+  .counter b { color:var(--disc); }
+  button { margin-top:8px; background:#23264a; color:var(--ink); border:1px solid #343862;
+           border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer; }
+  button:hover { background:#2c3057; }
+
+  .legend { position:fixed; bottom:14px; left:16px; z-index:5; font-size:11px; color:var(--muted);
+            background:rgba(20,22,42,.7); padding:8px 10px; border-radius:8px; line-height:1.7; }
+  .legend .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+  .legend .st { margin-top:6px; }
+
+  /* node states */
+  circle.node { stroke:#0c0d1a; stroke-width:1.5px; cursor:pointer; transition:opacity .6s, r .4s; }
+  text.lbl { fill:var(--ink); font-size:11px; pointer-events:none; transition:opacity .6s; paint-order:stroke;
+             stroke:#0c0d1a; stroke-width:3px; }
+  .hidden  circle.node, .hidden text.lbl { opacity:0; pointer-events:none; }
+  .frontier circle.node { opacity:.55; stroke:var(--front); stroke-width:2px; animation:pulse 1.6s ease-in-out infinite; }
+  .frontier text.lbl { opacity:.5; }
+  .discovered circle.node { opacity:1; }
+  .discovered text.lbl { opacity:1; }
+  @keyframes pulse { 0%,100%{ stroke-opacity:.4; } 50%{ stroke-opacity:1; } }
+
+  line.link { stroke:var(--edge); stroke-width:1.2px; opacity:0; transition:opacity .7s, stroke .4s, stroke-width .4s; }
+  line.link.vis { opacity:.55; }
+  line.link.aha.vis { stroke:var(--aha); stroke-width:2.4px; opacity:.95; }
+  line.link.flash { stroke:#fff3c4; stroke-width:4px; animation:ahaflash 1.1s ease-out; }
+  @keyframes ahaflash { 0%{ stroke:#fff; stroke-width:7px; } 100%{ stroke:var(--aha); stroke-width:2.4px; } }
+
+  /* detail panel */
+  #panel { position:fixed; top:14px; right:14px; width:320px; z-index:6; background:rgba(22,24,46,.96);
+           border:1px solid #343862; border-radius:12px; padding:16px; display:none; }
+  #panel .type { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; }
+  #panel h2 { font-size:18px; margin:4px 0 8px; }
+  #panel .summary { font-size:13px; line-height:1.5; }
+  #panel .cite { margin-top:10px; font-size:11px; color:var(--muted); border-top:1px solid #2a2e52; padding-top:8px; }
+  #panel .badge { display:inline-block; font-size:10px; padding:2px 7px; border-radius:20px; margin-top:8px; }
+  .badge.warn { background:#4a2a00; color:#ffcaa0; }
+  .badge.ok   { background:#0f3d2a; color:#8bf0c0; }
+  #panel .close { position:absolute; top:10px; right:12px; cursor:pointer; color:var(--muted); }
+
+  #toast { position:fixed; bottom:60px; left:50%; transform:translateX(-50%); z-index:9;
+           background:linear-gradient(90deg,#ff7a59,#ffd36e); color:#231400; font-weight:600;
+           padding:10px 18px; border-radius:30px; font-size:14px; opacity:0; transition:opacity .4s, bottom .4s;
+           box-shadow:0 6px 30px rgba(255,140,80,.35); }
+  #toast.show { opacity:1; bottom:80px; }
+</style>
+</head>
+<body>
+  <div class="hud">
+    <h1>Hành Trình Kho Báu</h1>
+    <p>Chạm node <span style="color:var(--front)">nhấp nháy</span> ở viền để khám phá — sương mù sẽ sáng dần.</p>
+    <div class="counter">Đã mở <b id="cnt">0</b> / <span id="tot">0</span> node</div>
+    <button id="reset">↺ Bắt đầu lại</button>
+  </div>
+
+  <div class="legend">
+    <span><span class="dot" style="background:#9bd1ff"></span>Câu thơ</span>
+    <span style="margin-left:10px"><span class="dot" style="background:#ff8f6b"></span>Điển tích</span>
+    <span style="margin-left:10px"><span class="dot" style="background:#c9a3ff"></span>Khái niệm</span><br>
+    <span><span class="dot" style="background:#7bdca0"></span>Tác giả</span>
+    <span style="margin-left:10px"><span class="dot" style="background:#ffd36e"></span>Nguồn Hán</span>
+    <span style="margin-left:10px"><span class="dot" style="background:#f0a6c8"></span>Cụm/Khác</span>
+    <div class="st">Viền cam = <b style="color:var(--aha)">aha edge</b> (kết nối bất ngờ)</div>
+  </div>
+
+  <svg id="map"></svg>
+
+  <div id="panel">
+    <span class="close" onclick="document.getElementById('panel').style.display='none'">✕</span>
+    <div class="type" id="p-type"></div>
+    <h2 id="p-label"></h2>
+    <div class="summary" id="p-summary"></div>
+    <div id="p-badge"></div>
+    <div class="cite" id="p-cite"></div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="vendor/d3.v7.min.js"></script>
+  <script src="../build/graph_data.js"></script>
+  <script>
+  (function () {
+    if (!window.d3) { document.body.innerHTML = '<p style="color:#fff;padding:20px">Không nạp được D3 (vendor/d3.v7.min.js). Kiểm tra mạng hoặc tải lại file d3.</p>'; return; }
+    if (!window.KG_DATA) { document.body.innerHTML = '<p style="color:#fff;padding:20px">Không có dữ liệu. Chạy <code>python poc/src/kg.py</code> để sinh build/graph_data.js.</p>'; return; }
+
+    const START = "verse_0015";                 // câu Kiều 'Đầu lòng hai ả tố nga'
+    const KEY = "htkb_discovered";
+    const COLOR = { Work:"#cdb4ff", Verse:"#9bd1ff", Allusion:"#ff8f6b", Source:"#ffd36e",
+                    Concept:"#c9a3ff", Author:"#7bdca0", Character:"#f0a6c8", Theme:"#f0a6c8" };
+
+    const data = JSON.parse(JSON.stringify(window.KG_DATA));
+    const nodes = data.nodes, links = data.links;
+    const byId = new Map(nodes.map(n => [n.id, n]));
+
+    // adjacency (vô hướng) để tính sương mù
+    const adj = new Map(nodes.map(n => [n.id, new Set()]));
+    links.forEach(l => { adj.get(l.source).add(l.target); adj.get(l.target).add(l.source); });
+
+    // trạng thái khám phá
+    let discovered = new Set();
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s) && s.length) discovered = new Set(s); } catch(e){}
+    if (!discovered.size) discovered = new Set([START]);
+    const save = () => localStorage.setItem(KEY, JSON.stringify([...discovered]));
+
+    function stateOf(id) {
+      if (discovered.has(id)) return "discovered";
+      for (const nb of adj.get(id)) if (discovered.has(nb)) return "frontier";
+      return "hidden";
+    }
+    const linkVisible = l => stateOf(l.source) !== "hidden" && stateOf(l.target) !== "hidden";
+    let visibleAha = new Set();   // theo dõi aha edge đã hiện để phát hiện 'mới sáng'
+
+    // ---- SVG + zoom ----
+    const svg = d3.select("#map");
+    let W = window.innerWidth, H = window.innerHeight;
+    svg.attr("viewBox", [0,0,W,H]);
+    const g = svg.append("g");
+    svg.call(d3.zoom().scaleExtent([0.3,3]).on("zoom", e => g.attr("transform", e.transform)));
+
+    // ---- cluster anchors theo theme ----
+    const themes = [...new Set(nodes.map(n => n.theme).filter(Boolean))];
+    const anchor = new Map();
+    themes.forEach((t,i) => {
+      const a = (i/Math.max(themes.length,1))*2*Math.PI;
+      anchor.set(t, { x: W/2 + Math.cos(a)*W*0.22, y: H/2 + Math.sin(a)*H*0.22 });
+    });
+    const ax = n => (n.theme && anchor.has(n.theme)) ? anchor.get(n.theme).x : W/2;
+    const ay = n => (n.theme && anchor.has(n.theme)) ? anchor.get(n.theme).y : H/2;
+
+    // ---- simulation (tất cả node để layout ổn định; sương mù chỉ ẩn/hiện) ----
+    const sim = d3.forceSimulation(nodes)
+      .force("link", d3.forceLink(links).id(d => d.id).distance(70).strength(.5))
+      .force("charge", d3.forceManyBody().strength(-160))
+      .force("collide", d3.forceCollide(26))
+      .force("x", d3.forceX(ax).strength(.06))
+      .force("y", d3.forceY(ay).strength(.06));
+
+    const link = g.append("g").selectAll("line").data(links).join("line")
+      .attr("class", d => "link" + (d.aha ? " aha" : ""));
+
+    const node = g.append("g").selectAll("g").data(nodes).join("g")
+      .call(d3.drag()
+        .on("start", (e,d)=>{ if(!e.active) sim.alphaTarget(.3).restart(); d.fx=d.x; d.fy=d.y; })
+        .on("drag",  (e,d)=>{ d.fx=e.x; d.fy=e.y; })
+        .on("end",   (e,d)=>{ if(!e.active) sim.alphaTarget(0); d.fx=null; d.fy=null; }))
+      .on("click", (e,d)=>{ e.stopPropagation(); onClick(d); });
+
+    node.append("circle").attr("class","node")
+      .attr("r", d => d.type==="Theme" ? 14 : (d.type==="Allusion" ? 11 : 8))
+      .attr("fill", d => COLOR[d.type] || "#9aa");
+    node.append("text").attr("class","lbl").attr("x",12).attr("dy",".35em")
+      .text(d => d.label.length>26 ? d.label.slice(0,25)+"…" : d.label);
+
+    sim.on("tick", () => {
+      link.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);
+      node.attr("transform", d=>`translate(${d.x},${d.y})`);
+    });
+
+    // ---- render trạng thái ----
+    function render(flashLinks) {
+      node.attr("class", d => stateOf(d.id));
+      link.classed("vis", d => linkVisible(d));
+      if (flashLinks && flashLinks.length) {
+        link.filter(d => flashLinks.includes(d)).classed("flash", true);
+        setTimeout(() => link.classed("flash", false), 1100);
+      }
+      d3.select("#cnt").text(discovered.size);
+      d3.select("#tot").text(nodes.length);
+    }
+
+    function reveal(d) {
+      const beforeAha = new Set(links.filter(l => l.aha && linkVisible(l)));
+      discovered.add(d.id); save();
+      const newAha = links.filter(l => l.aha && linkVisible(l) && !beforeAha.has(l));
+      render(newAha);
+      newAha.forEach(l => {
+        const a = byId.get(l.source.id||l.source), b = byId.get(l.target.id||l.target);
+        toast(`✨ Bất ngờ! “${a.label}” ↔ “${b.label}” (${l.type})`);
+      });
+      sim.alpha(.3).restart();
+    }
+
+    function onClick(d) {
+      const st = stateOf(d.id);
+      if (st === "hidden") return;
+      if (st === "frontier") reveal(d);
+      showPanel(d);
+    }
+
+    function showPanel(d) {
+      d3.select("#p-type").text(d.type);
+      d3.select("#p-label").text(d.label);
+      d3.select("#p-summary").text(d.summary || "(chưa có nội dung — M2/M4 sẽ cấp giải thích khi tích hợp)");
+      d3.select("#p-cite").text("Nguồn: " + (d.citation || "—"));
+      const warn = !d.verified;
+      d3.select("#p-badge").html(
+        `<span class="badge ${warn?'warn':'ok'}">${warn?'⚠️ chưa kiểm chứng (chờ chuyên gia)':'✓ đã kiểm chứng'}</span>`);
+      document.getElementById("panel").style.display = "block";
+    }
+
+    let toastT;
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    d3.select("#reset").on("click", () => {
+      discovered = new Set([START]); save();
+      document.getElementById("panel").style.display="none";
+      visibleAha = new Set(); render(); sim.alpha(.6).restart();
+    });
+    svg.on("click", () => document.getElementById("panel").style.display="none");
+
+    render();
+  })();
+  </script>
+</body>
+</html>

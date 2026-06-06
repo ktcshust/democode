@@ -16,9 +16,10 @@ import sys
 
 import networkx as nx
 
-from common import POC_DIR, force_utf8_stdout, load_content
+from common import POC_DIR, force_utf8_stdout, load_content, load_schema
 
 LABEL_FIELDS = ("title", "name", "text", "han_text")
+SUMMARY_FIELDS = ("vn_derived_meaning", "original_meaning", "definition", "translation", "notes")
 
 
 def label(node: dict) -> str:
@@ -40,6 +41,7 @@ def build_graph(content: dict | None = None) -> nx.DiGraph:
             type=n.get("type"),
             label=label(n),
             attrs=n.get("attrs", {}),
+            citation=n.get("citation"),
             verified=n.get("verified", False),
         )
     for e in content["edges"]:
@@ -86,20 +88,44 @@ def subgraph_of_theme(g: nx.DiGraph, theme_id: str) -> nx.DiGraph:
     return g.subgraph(keep).copy()
 
 
+def _summary(attrs: dict) -> str:
+    for f in SUMMARY_FIELDS:
+        if attrs.get(f):
+            return str(attrs[f])
+    return ""
+
+
+def graph_data(g: nx.DiGraph) -> dict:
+    """Dữ liệu cho Discovery Map UI (M3): kèm citation, summary, theme, cờ aha-edge."""
+    schema = load_schema()
+    aha_types = {et for et, spec in schema["edge_types"].items() if spec.get("aha")}
+    theme_of: dict[str, str] = {}
+    for s, t, d in g.edges(data=True):
+        if d.get("type") == "BELONGS_TO" and g.nodes[t].get("type") == "Theme":
+            theme_of.setdefault(s, t)
+    nodes = [{
+        "id": n, "type": d["type"], "label": d["label"], "verified": d["verified"],
+        "citation": d.get("citation"), "summary": _summary(d.get("attrs", {}) or {}),
+        "theme": theme_of.get(n),
+    } for n, d in g.nodes(data=True)]
+    links = [{
+        "source": s, "target": t, "type": d["type"],
+        "verified": d["verified"], "aha": d.get("type") in aha_types,
+    } for s, t, d in g.edges(data=True)]
+    return {"nodes": nodes, "links": links}
+
+
 def export_json(g: nx.DiGraph, path: str) -> None:
-    data = {
-        "nodes": [
-            {"id": n, "type": d["type"], "label": d["label"], "verified": d["verified"]}
-            for n, d in g.nodes(data=True)
-        ],
-        "links": [
-            {"source": s, "target": t, "type": d["type"], "verified": d["verified"]}
-            for s, t, d in g.edges(data=True)
-        ],
-    }
+    data = graph_data(g)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+    # Bản .js cho web app M3 (load được từ file:// không vướng CORS)
+    js_path = os.path.join(os.path.dirname(path), "graph_data.js")
+    with open(js_path, "w", encoding="utf-8") as f:
+        f.write("window.KG_DATA = ")
+        json.dump(data, f, ensure_ascii=False)
+        f.write(";\n")
 
 
 def demo(g: nx.DiGraph) -> None:

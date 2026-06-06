@@ -1,0 +1,87 @@
+# Seed mở rộng (tiếp) — đoạn TẢ CHỊ EM / chân dung Thúy Kiều (câu ~5, 23–30).
+# Mục tiêu: đẩy Vòng 1 tới ~45–50 node, thêm các điển nổi tiếng (nghiêng nước nghiêng thành...).
+# Tham chiếu node đã có: truyen_kieu, thuy_kieu, ve_dep_ly_tuong, tai_menh_tuong_do,
+#   my_nhan_tho_nom, hong_nhan_bac_menh_theme, verse_0006 — KHÔNG định nghĩa lại.
+# verified=false toàn bộ; số câu là best-effort, chờ expert chốt (qua review_queue).
+
+nodes:
+  - { id: verse_0005, type: Verse, attrs: { text: "Lạ gì bỉ sắc tư phong",            line_number: 5 },  citation: "Truyện Kiều, câu 5 (bản Đào Duy Anh).",  verified: false }
+  - { id: verse_0023, type: Verse, attrs: { text: "Kiều càng sắc sảo mặn mà",          line_number: 23 }, citation: "Truyện Kiều, câu 23 (bản Đào Duy Anh).", verified: false }
+  - { id: verse_0025, type: Verse, attrs: { text: "Làn thu thủy nét xuân sơn",         line_number: 25 }, citation: "Truyện Kiều, câu 25 (bản Đào Duy Anh).", verified: false }
+  - { id: verse_0026, type: Verse, attrs: { text: "Hoa ghen thua thắm liễu hờn kém xanh", line_number: 26 }, citation: "Truyện Kiều, câu 26 (bản Đào Duy Anh).", verified: false }
+  - { id: verse_0027, type: Verse, attrs: { text: "Một hai nghiêng nước nghiêng thành", line_number: 27 }, citation: "Truyện Kiều, câu 27 (bản Đào Duy Anh).", verified: false }
+  - { id: verse_0028, type: Verse, attrs: { text: "Sắc đành đòi một tài đành họa hai",  line_number: 28 }, citation: "Truyện Kiều, câu 28 (bản Đào Duy Anh).", verified: false }
+  - { id: verse_0029, type: Verse, attrs: { text: "Thông minh vốn sẵn tính trời",      line_number: 29 }, citation: "Truyện Kiều, câu 29 (bản Đào Duy Anh).", verified: false }
+  - { id: verse_0030, type: Verse, attrs: { text: "Pha nghề thi họa đủ mùi ca ngâm",   line_number: 30 }, citation: "Truyện Kiều, câu 30 (bản Đào Duy Anh).", verified: false }
+
+  # ---- Điển / hình ảnh ước lệ ----
+  - id: bi_sac_tu_phong
+    type: Allusion
+    attrs: { name: "Bỉ sắc tư phong", original_meaning: "Kém mặt này thì hơn mặt kia — được cái này mất cái kia.", vn_derived_meaning: "Tài và sắc khó vẹn toàn; gắn với tài mệnh tương đố." }
+    citation: "Thành ngữ Hán-Việt; tự dạng Hán CẦN KIỂM CHỨNG."
+    verified: false
+  - id: hong_nhan
+    type: Allusion
+    attrs: { name: "Hồng nhan", original_meaning: "Má hồng — chỉ người con gái đẹp.", vn_derived_meaning: "Người đẹp (gắn mô-típ hồng nhan bạc mệnh)." }
+    citation: "Điển 'hồng nhan' (紅顏) — kiến thức điển cố phổ thông."
+    verified: false
+  - id: thu_thuy
+    type: Allusion
+    attrs: { name: "Thu thủy", original_meaning: "Làn nước mùa thu — ví đôi mắt trong và đẹp.", vn_derived_meaning: "Mắt đẹp của người con gái." }
+    citation: "Hình ảnh ước lệ 秋水 trong văn học cổ điển."
+    verified: false
+  - id: xuan_son
+    type: Allusion
+    attrs: { name: "Xuân sơn", original_meaning: "Núi mùa xuân — ví đôi lông mày thanh tú.", vn_derived_meaning: "Nét mày đẹp của người con gái." }
+    citation: "Hình ảnh ước lệ 春山 trong văn học cổ điển."
+    verified: false
+  - id: nghieng_nuoc_nghieng_thanh
+    type: Allusion
+    attrs: { name: "Nghiêng nước nghiêng thành", original_meaning: "Sắc đẹp làm nghiêng thành đổ nước.", vn_derived_meaning: "Tuyệt sắc giai nhân." }
+    citation: "Điển 'khuynh quốc khuynh thành'; xem node nguồn Hán."
+    verified: false
+
+  - id: khuynh_quoc_khuynh_thanh
+    type: Source
+    attrs: { han_text: "傾國傾城", translation: "Nghiêng nước nghiêng thành — chỉ sắc đẹp tuyệt trần." }
+    citation: "Bài ca Lý Diên Niên về Lý phu nhân (chép trong Hán thư) — CẦN KIỂM CHỨNG xuất xứ chính xác."
+    verified: false
+
+edges:
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0005, citation: "Truyện Kiều, câu 5.",  verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0023, citation: "Truyện Kiều, câu 23.", verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0025, citation: "Truyện Kiều, câu 25.", verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0026, citation: "Truyện Kiều, câu 26.", verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0027, citation: "Truyện Kiều, câu 27.", verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0028, citation: "Truyện Kiều, câu 28.", verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0029, citation: "Truyện Kiều, câu 29.", verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0030, citation: "Truyện Kiều, câu 30.", verified: false }
+
+  - { source: verse_0005, type: USES_ALLUSION, target: bi_sac_tu_phong,           citation: "'bỉ sắc tư phong' trong câu 5.", verified: false }
+  - { source: verse_0006, type: USES_ALLUSION, target: hong_nhan,                 citation: "'má hồng' (câu 6) = hồng nhan.", verified: false }
+  - { source: verse_0025, type: USES_ALLUSION, target: thu_thuy,                  citation: "'làn thu thủy' (câu 25).", verified: false }
+  - { source: verse_0025, type: USES_ALLUSION, target: xuan_son,                  citation: "'nét xuân sơn' (câu 25).", verified: false }
+  - { source: verse_0027, type: USES_ALLUSION, target: nghieng_nuoc_nghieng_thanh, citation: "'nghiêng nước nghiêng thành' (câu 27).", verified: false }
+
+  - { source: nghieng_nuoc_nghieng_thanh, type: DERIVED_FROM, target: khuynh_quoc_khuynh_thanh, citation: "< 傾國傾城.", verified: false }
+
+  - { source: bi_sac_tu_phong,           type: SYMBOLIZES, target: tai_menh_tuong_do, citation: "bỉ sắc tư phong ~ tài mệnh khó vẹn.", verified: false }
+  - { source: hong_nhan,                 type: SYMBOLIZES, target: ve_dep_ly_tuong,   citation: "hồng nhan ~ vẻ đẹp.", verified: false }
+  - { source: thu_thuy,                  type: SYMBOLIZES, target: ve_dep_ly_tuong,   citation: "thu thủy ~ mắt đẹp.", verified: false }
+  - { source: xuan_son,                  type: SYMBOLIZES, target: ve_dep_ly_tuong,   citation: "xuân sơn ~ mày đẹp.", verified: false }
+  - { source: nghieng_nuoc_nghieng_thanh, type: SYMBOLIZES, target: ve_dep_ly_tuong,  citation: "tuyệt sắc ~ vẻ đẹp lý tưởng.", verified: false }
+
+  - { source: verse_0023, type: DESCRIBES, target: thuy_kieu, citation: "câu 23 tả Kiều.", verified: false }
+  - { source: verse_0026, type: DESCRIBES, target: thuy_kieu, citation: "câu 26 tả nhan sắc Kiều.", verified: false }
+  - { source: verse_0027, type: DESCRIBES, target: thuy_kieu, citation: "câu 27 tả sắc Kiều.", verified: false }
+  - { source: verse_0028, type: DESCRIBES, target: thuy_kieu, citation: "câu 28 tả tài sắc Kiều.", verified: false }
+  - { source: verse_0029, type: DESCRIBES, target: thuy_kieu, citation: "câu 29 tả tài Kiều.", verified: false }
+  - { source: verse_0030, type: DESCRIBES, target: thuy_kieu, citation: "câu 30 tả tài Kiều.", verified: false }
+
+  - { source: verse_0005, type: BELONGS_TO, target: hong_nhan_bac_menh_theme, citation: "câu 5 — tài mệnh.", verified: false }
+  - { source: verse_0026, type: BELONGS_TO, target: hong_nhan_bac_menh_theme, citation: "hoa ghen liễu hờn — điềm bạc mệnh.", verified: false }
+  - { source: hong_nhan,  type: BELONGS_TO, target: hong_nhan_bac_menh_theme, citation: "hồng nhan ~ hồng nhan bạc mệnh.", verified: false }
+  - { source: hong_nhan,  type: BELONGS_TO, target: my_nhan_tho_nom,          citation: "hồng nhan ~ motif mỹ nhân.", verified: false }
+  - { source: thu_thuy,   type: BELONGS_TO, target: my_nhan_tho_nom,          citation: "motif mỹ nhân.", verified: false }
+  - { source: xuan_son,   type: BELONGS_TO, target: my_nhan_tho_nom,          citation: "motif mỹ nhân.", verified: false }
+  - { source: nghieng_nuoc_nghieng_thanh, type: BELONGS_TO, target: my_nhan_tho_nom, citation: "motif mỹ nhân.", verified: false }

@@ -1,2 +1,4 @@
 pyyaml>=6.0
 networkx>=3.0
+# Tùy chọn — chỉ cần cho M4 ClaudeLLM (khi có ANTHROPIC_API_KEY). Bỏ qua thì M4 chạy StubLLM offline.
+anthropic>=0.40

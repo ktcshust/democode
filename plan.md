@@ -13,6 +13,16 @@ khắc đó bằng Analytics**. Đạt được + đo được = POC thành côn
 **Chú giải trạng thái:** ✅ xong · 🟡 đang làm · ⬜ chưa làm · 🔒 bị chặn
 **Loại việc:** `[code]` · `[nội dung+expert]` · `[frontend]` · `[design]`
 
+> 🔒 **GATE-1 (chất lượng — KHÔNG được bỏ qua):** không demo / không tuyên "POC thành công" khi còn
+> mục `CẦN KIỂM CHỨNG` hoặc chưa **100% `verified`** (= **T1.2**). M2/M4 *được build trước* gate, nhưng
+> output chỉ *tin được* sau gate. Căn cứ: quality gate §3.3 + rủi ro §8 ("agent hallucinate → mất uy tín
+> khi demo cho chuyên gia"). Claude **không tự** đóng gate này (tự verify = tự bịa) — cần chuyên gia thật.
+
+> ⏳ **ĐANG CHỜ (bên ngoài): `ANTHROPIC_API_KEY`** — chưa có key. Vì vậy **M4 (Scholar) đang chạy StubLLM offline**,
+> và **M9 (Guard) sắp tới cũng cần key** (Haiku). Khi có key: M4 tự dùng `claude-sonnet-4-6`, **đổi 0 dòng code**
+> (chỉ cần đặt biến môi trường `ANTHROPIC_API_KEY` rồi chạy lại). Mọi thứ khác — M1 (KG), M2 (RAG retrieval),
+> M3 (bản đồ) — **KHÔNG cần key**.
+
 ---
 
 ## 1. Đã xong (nền M10 + M1)
@@ -20,7 +30,9 @@ khắc đó bằng Analytics**. Đạt được + đo được = POC thành côn
 - ✅ `[design]` Reconcile schema chuẩn — 8 node type, 13 edge type + ràng buộc endpoint ([poc/SCHEMA.md](poc/SCHEMA.md), [poc/schema/schema.yaml](poc/schema/schema.yaml))
 - ✅ `[code]` M10 pipeline: authoring YAML → validate (schema/endpoint/citation/quality gate) → load ([poc/src/validate.py](poc/src/validate.py))
 - ✅ `[code]` M1 engine: neighborhood · path-finding · subgraph · export `build/graph.json` ([poc/src/kg.py](poc/src/kg.py))
-- ✅ `[nội dung+expert]` Seed đoạn mở đầu Kiều: **31 node / 47 edge**, density 3.03, 2 cụm theme — UC2 tìm đúng aha path Kiều → Tố Nga → Hồ Xuân Hương
+- ✅ `[nội dung+expert]` Seed đoạn mở đầu + chân dung Kiều (câu 1–30): **45 node / 79 edge**, density 3.51, 2 cụm theme — UC2 tìm đúng aha path Kiều → Tố Nga → Hồ Xuân Hương
+- ✅ `[code]` **M2 (RAG)** + **M4 (Scholar)** chạy offline (`poc/src/rag.py`, `poc/src/scholar.py`) — StubLLM, không cần API key; ClaudeLLM (`claude-sonnet-4-6`) cắm sẵn chờ key
+- ✅ `[frontend]` **M3 Discovery Map UI** (`poc/web/index.html`) — D3 fog-of-war, aha-edge lóe sáng + toast, pan/zoom/tap, lưu/load localStorage, mở `build/graph_data.js`; **chạy offline** (double-click, D3 vendored)
 - ⚠️ Còn nợ: **0/31 node verified**, 2 aha edge `CẦN KIỂM CHỨNG`, cụm "Hồng nhan bạc mệnh" chưa có aha edge → xử lý ở GĐ1
 
 ---
@@ -29,9 +41,9 @@ khắc đó bằng Analytics**. Đạt được + đo được = POC thành côn
 
 | Giai đoạn | Module | Trạng thái | Phụ thuộc |
 |---|---|---|---|
-| GĐ1 | Hoàn thiện M10 + M1 + **M2 (RAG)** | ⬜ | — |
-| GĐ2 | **M4 Scholar Agent** | ⬜ | M2, M1 |
-| GĐ3 | **M3 Discovery Map UI** | ⬜ | M1, M4 |
+| GĐ1 | Hoàn thiện M10 + M1 + **M2 (RAG)** | 🟡 (M2 xong offline; T1.2 chờ expert) | — |
+| GĐ2 | **M4 Scholar Agent** | 🟡 (offline xong; chờ API key) | M2, M1 |
+| GĐ3 | **M3 Discovery Map UI** | 🟡 (UI xong offline; tap mới hiện summary, chưa gọi M4/M5 live) | M1, M4 |
 | GĐ4 | **M5 NPC** + **M9 Guard** + **M11 Analytics** | ⬜ | M4, M1 |
 | GĐ5 | Polish + onboarding nhẹ + demo | ⬜ | tất cả |
 
@@ -41,10 +53,10 @@ khắc đó bằng Analytics**. Đạt được + đo được = POC thành côn
 
 ### GĐ1 — Hoàn thiện nền dữ liệu (tương ứng "Tuần 1" của doc)
 
-- 🟡 `[nội dung+expert]` **T1.1 — Mở rộng seed lên ~50 node / ~120 edge** (Đặc tả §3.1). *Đã làm:* đoạn mở đầu Kiều câu 1–20 → 31 node / 47 edge, density 3.03, thêm cụm "Hồng nhan bạc mệnh" (`poc/content/kieu_opening.yaml`). *Còn:* tới ~50 node; **Vòng 2 cross-author edges** (cần expert) để cụm Hồng nhan bạc mệnh có aha edge. *Mở (cho expert):* "10 câu đầu" hiểu là 10 câu hay trọn đoạn giới thiệu (20 câu)?
-- ⬜ `[nội dung+expert]` **T1.2 — Vòng kiểm chứng chuyên gia**: duyệt từng node/edge → set `verified: true`; **chốt bài thơ cụ thể** cho 2 aha edge đang `CẦN KIỂM CHỨNG`. *Đây là blocker chất lượng quan trọng nhất.*
-- ⬜ `[code]` **T1.3 — M2 Content & Retrieval (RAG)**: layered content store (Hán gốc / dịch nghĩa / cách dùng) mỗi node; hybrid retrieval **BM25 + semantic (multilingual-e5-large)**; citation tracking; chunking/embedding. Stack POC: Qdrant local hoặc FAISS in-memory.
-  - *Acceptance (doc):* truy xuất đúng nội dung + citation cho 50 node; hybrid vượt pure-semantic trên từ Hán-Việt.
+- 🟡 `[nội dung+expert]` **T1.1 — Mở rộng seed lên ~50 node / ~120 edge** (Đặc tả §3.1). *Đã làm:* câu 1–30 (mở đầu + chân dung chị em Kiều) → **45 node / 79 edge**, density 3.51, 2 cụm theme (`kieu_opening.yaml` + `kieu_portrait.yaml`). *Còn:* edge tới ~120 chủ yếu nhờ **Vòng 2 cross-author edges** (cần expert) — cũng là cái cho cụm Hồng nhan bạc mệnh một aha edge. *Mở (cho expert):* "10 câu đầu" hiểu là 10 câu hay trọn đoạn giới thiệu?
+- 🔒 `[nội dung+expert]` **T1.2 — Vòng kiểm chứng chuyên gia → đóng GATE-1**: chuyên gia duyệt từng node/edge → set `verified: true`; chốt nguồn cho **3 node + 2 edge `CẦN KIỂM CHỨNG`** (gồm bài thơ cụ thể của Hồ Xuân Hương). **Tooling đã sẵn:** `python src/review_queue.py` → sinh `build/review_queue.md` (phiếu duyệt accept/edit/reject). **Blocked-by-expert** — không phải việc code; Claude chỉ chuẩn bị phiếu, không tự duyệt.
+- 🟡 `[code]` **T1.3 — M2 Content & Retrieval (RAG)**. *Đã làm:* `poc/src/rag.py` — hybrid **BM25 + semantic-stub** (token overlap) trên attrs+citation, có citation tracking, chạy offline. *Còn (MVP):* thay semantic-stub bằng **multilingual-e5-large + Qdrant** embeddings thật; layered content store đầy đủ.
+  - *Acceptance (doc):* truy xuất đúng nội dung + citation — đạt offline trên slice; "hybrid vượt pure-semantic" cần embeddings thật để đo.
 - ⬜ `[code]` **T1.4 — Vá nốt M1**: edge typing/filtering theo loại quan hệ + xác nhận query < 200ms trên 50 node (hiện đã đạt với 10 node).
   - *Acceptance (doc):* neighborhood + path-finding đúng trên 50 node, < 200ms.
 
