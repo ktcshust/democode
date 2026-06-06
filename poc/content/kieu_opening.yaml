@@ -1,0 +1,119 @@
+# Seed mở rộng — đoạn MỞ ĐẦU Truyện Kiều (Vòng 1 nối tiếp, Đặc tả §3.1).
+# Diễn giải "10 câu đầu": lấy đoạn mở đầu (câu 1–20) để bao trùm cả câu 15 'tố nga'
+#   -> KHẲNG ĐỊNH với expert: có nên giới hạn đúng 10 câu hay lấy trọn đoạn giới thiệu (20 câu)?
+# Chỉ chọn các câu giàu điển/khái niệm/nhân vật để giữ "nhỏ mà dày".
+# Tham chiếu node đã có trong to_nga.yaml (truyen_kieu, nguyen_du, thuy_kieu, thuy_van,
+#   hang_nga, my_nhan_tho_nom) — KHÔNG định nghĩa lại.
+# Quy ước trung thực: verified=false toàn bộ; citation trỏ nguồn thật; chỗ chưa chắc -> CẦN KIỂM CHỨNG.
+
+nodes:
+  # ---- Câu thơ (đoạn mở đầu) ----
+  - { id: verse_0001, type: Verse, attrs: { text: "Trăm năm trong cõi người ta",        line_number: 1 },  citation: "Truyện Kiều, câu 1 (bản Đào Duy Anh).",  verified: false }
+  - { id: verse_0002, type: Verse, attrs: { text: "Chữ tài chữ mệnh khéo là ghét nhau", line_number: 2 },  citation: "Truyện Kiều, câu 2 (bản Đào Duy Anh).",  verified: false }
+  - { id: verse_0003, type: Verse, attrs: { text: "Trải qua một cuộc bể dâu",           line_number: 3 },  citation: "Truyện Kiều, câu 3 (bản Đào Duy Anh).",  verified: false }
+  - { id: verse_0006, type: Verse, attrs: { text: "Trời xanh quen thói má hồng đánh ghen", line_number: 6 }, citation: "Truyện Kiều, câu 6 (bản Đào Duy Anh).", verified: false }
+  - { id: verse_0008, type: Verse, attrs: { text: "Phong tình cổ lục còn truyền sử xanh", line_number: 8 }, citation: "Truyện Kiều, câu 8 (bản Đào Duy Anh).", verified: false }
+  - { id: verse_0011, type: Verse, attrs: { text: "Có nhà viên ngoại họ Vương",         line_number: 11 }, citation: "Truyện Kiều, câu 11 (bản Đào Duy Anh).", verified: false }
+  - { id: verse_0014, type: Verse, attrs: { text: "Vương Quan là chữ, nối dòng nho gia", line_number: 14 }, citation: "Truyện Kiều, câu 14 (bản Đào Duy Anh).", verified: false }
+  - { id: verse_0016, type: Verse, attrs: { text: "Thúy Kiều là chị em là Thúy Vân",    line_number: 16 }, citation: "Truyện Kiều, câu 16 (bản Đào Duy Anh).", verified: false }
+  - { id: verse_0017, type: Verse, attrs: { text: "Mai cốt cách tuyết tinh thần",       line_number: 17 }, citation: "Truyện Kiều, câu 17 (bản Đào Duy Anh).", verified: false }
+  - { id: verse_0019, type: Verse, attrs: { text: "Vân xem trang trọng khác vời",       line_number: 19 }, citation: "Truyện Kiều, câu 19 (bản Đào Duy Anh).", verified: false }
+  - { id: verse_0020, type: Verse, attrs: { text: "Khuôn trăng đầy đặn nét ngài nở nang", line_number: 20 }, citation: "Truyện Kiều, câu 20 (bản Đào Duy Anh).", verified: false }
+
+  # ---- Điển tích / nguồn ----
+  - id: be_dau
+    type: Allusion
+    attrs:
+      name: "Bể dâu"
+      original_meaning: "Biến đổi lớn lao, đổi thay của thế sự."
+      vn_derived_meaning: "'Bãi bể nương dâu' — lẽ vô thường của cuộc đời."
+      popularity: "rất cao"
+    citation: "Điển 'bể dâu' rút từ thành ngữ Hán 'thương hải tang điền'."
+    verified: false
+
+  - id: thuong_hai_tang_dien
+    type: Source
+    attrs:
+      han_text: "滄海桑田"
+      translation: "Biển xanh (hóa) nương dâu — chỉ sự biến thiên to lớn."
+      origin: "Thành ngữ Hán; gắn với tích Ma Cô (Thần Tiên truyện) — CẦN KIỂM CHỨNG xuất xứ chính xác."
+    citation: "CẦN KIỂM CHỨNG — xác nhận nguồn cổ điển của 滄海桑田."
+    verified: false
+
+  # ---- Tác phẩm nguồn của Truyện Kiều ----
+  - id: kim_van_kieu_truyen
+    type: Work
+    attrs:
+      title: "Kim Vân Kiều truyện"
+      author: "Thanh Tâm Tài Nhân"
+      original_language: "chữ Hán"
+      genre: "tiểu thuyết chương hồi"
+    citation: "Truyện Kiều phỏng tác từ Kim Vân Kiều truyện (Thanh Tâm Tài Nhân)."
+    verified: false
+
+  - id: thanh_tam_tai_nhan
+    type: Author
+    attrs:
+      name: "Thanh Tâm Tài Nhân"
+      period: "đời Minh–Thanh (?) — CẦN KIỂM CHỨNG"
+      notable_works: "Kim Vân Kiều truyện"
+    citation: "Tác giả Kim Vân Kiều truyện; niên đại cụ thể CẦN KIỂM CHỨNG."
+    verified: false
+
+  # ---- Khái niệm ----
+  - { id: tai_menh_tuong_do, type: Concept, attrs: { name: "Tài mệnh tương đố", definition: "Quan niệm 'tài' và 'mệnh' xung khắc — người có tài thường bạc mệnh.", category: "moral" }, citation: "Chủ đề tư tưởng xuyên suốt Truyện Kiều (câu 1–2).", verified: false }
+  - { id: hong_nhan_bac_menh, type: Concept, attrs: { name: "Hồng nhan bạc mệnh", definition: "Người con gái đẹp thường gặp số phận bạc bẽo.", category: "moral" }, citation: "Mô-típ phổ biến trong văn học cổ điển; biểu hiện ở câu 6.", verified: false }
+  - { id: vo_thuong,         type: Concept, attrs: { name: "Vô thường / biến thiên", definition: "Lẽ đổi thay không ngừng của cuộc đời.", category: "belief" }, citation: "Phạm trù tư tưởng (curatorial).", verified: false }
+
+  # ---- Nhân vật (gia đình họ Vương) ----
+  - { id: vuong_vien_ngoai, type: Character, attrs: { name: "Vương viên ngoại", role: "cha của Kiều, Vân, Vương Quan", appears_in: "Truyện Kiều" }, citation: "Truyện Kiều, câu 11.", verified: false }
+  - { id: vuong_quan,       type: Character, attrs: { name: "Vương Quan", role: "em trai út", appears_in: "Truyện Kiều" }, citation: "Truyện Kiều, câu 14.", verified: false }
+
+  # ---- Cụm chủ đề thứ 2 (Vòng 3) ----
+  - { id: hong_nhan_bac_menh_theme, type: Theme, attrs: { name: "Hồng nhan bạc mệnh", description: "Cụm: người đẹp – số phận – tài mệnh tương đố, chủ đề lõi của Truyện Kiều." }, citation: "Cụm chủ đề curatorial.", verified: false }
+
+edges:
+  # work chứa các câu mở đầu
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0001, citation: "Truyện Kiều, câu 1.",  verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0002, citation: "Truyện Kiều, câu 2.",  verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0003, citation: "Truyện Kiều, câu 3.",  verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0006, citation: "Truyện Kiều, câu 6.",  verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0008, citation: "Truyện Kiều, câu 8.",  verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0011, citation: "Truyện Kiều, câu 11.", verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0014, citation: "Truyện Kiều, câu 14.", verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0016, citation: "Truyện Kiều, câu 16.", verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0017, citation: "Truyện Kiều, câu 17.", verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0019, citation: "Truyện Kiều, câu 19.", verified: false }
+  - { source: truyen_kieu, type: CONTAINS, target: verse_0020, citation: "Truyện Kiều, câu 20.", verified: false }
+
+  # nguồn gốc tác phẩm
+  - { source: truyen_kieu,        type: INSPIRED_BY, target: kim_van_kieu_truyen, citation: "Truyện Kiều phỏng theo Kim Vân Kiều truyện.", verified: false }
+  - { source: kim_van_kieu_truyen, type: WRITTEN_BY, target: thanh_tam_tai_nhan,  citation: "Kim Vân Kiều truyện — Thanh Tâm Tài Nhân.", verified: false }
+
+  # điển 'bể dâu'
+  - { source: verse_0003, type: USES_ALLUSION, target: be_dau,               citation: "'bể dâu' trong câu 3.", verified: false }
+  - { source: be_dau,     type: DERIVED_FROM,  target: thuong_hai_tang_dien, citation: "'bể dâu' < 滄海桑田.", verified: false }
+  - { source: be_dau,     type: SYMBOLIZES,    target: vo_thuong,            citation: "bể dâu tượng trưng lẽ biến thiên.", verified: false }
+
+  # mô tả nhân vật
+  - { source: verse_0011, type: DESCRIBES, target: vuong_vien_ngoai, citation: "câu 11 giới thiệu Vương viên ngoại.", verified: false }
+  - { source: verse_0014, type: DESCRIBES, target: vuong_quan,       citation: "câu 14 giới thiệu Vương Quan.", verified: false }
+  - { source: verse_0016, type: DESCRIBES, target: thuy_kieu,        citation: "câu 16.", verified: false }
+  - { source: verse_0016, type: DESCRIBES, target: thuy_van,         citation: "câu 16.", verified: false }
+  - { source: verse_0017, type: DESCRIBES, target: thuy_kieu,        citation: "câu 17 tả chung hai chị em.", verified: false }
+  - { source: verse_0017, type: DESCRIBES, target: thuy_van,         citation: "câu 17 tả chung hai chị em.", verified: false }
+  - { source: verse_0019, type: DESCRIBES, target: thuy_van,         citation: "câu 19 tả Thúy Vân.", verified: false }
+  - { source: verse_0020, type: DESCRIBES, target: thuy_van,         citation: "câu 20 tả Thúy Vân.", verified: false }
+
+  # cụm 'Hồng nhan bạc mệnh'
+  - { source: hong_nhan_bac_menh, type: BELONGS_TO, target: hong_nhan_bac_menh_theme, citation: "Gom cụm curatorial.", verified: false }
+  - { source: tai_menh_tuong_do,  type: BELONGS_TO, target: hong_nhan_bac_menh_theme, citation: "Gom cụm curatorial.", verified: false }
+  - { source: vo_thuong,          type: BELONGS_TO, target: hong_nhan_bac_menh_theme, citation: "Gom cụm curatorial.", verified: false }
+  - { source: verse_0001,         type: BELONGS_TO, target: hong_nhan_bac_menh_theme, citation: "câu 1–2 nêu tài mệnh.", verified: false }
+  - { source: verse_0002,         type: BELONGS_TO, target: hong_nhan_bac_menh_theme, citation: "câu 1–2 nêu tài mệnh.", verified: false }
+  - { source: verse_0003,         type: BELONGS_TO, target: hong_nhan_bac_menh_theme, citation: "câu 3 — bể dâu/biến thiên.", verified: false }
+  - { source: verse_0006,         type: BELONGS_TO, target: hong_nhan_bac_menh_theme, citation: "câu 6 — má hồng đánh ghen.", verified: false }
+  - { source: thuy_kieu,          type: BELONGS_TO, target: hong_nhan_bac_menh_theme, citation: "Thúy Kiều là hiện thân hồng nhan bạc mệnh.", verified: false }
+
+  # mở rộng cụm 'Mỹ nhân trong thơ Nôm'
+  - { source: hang_nga, type: BELONGS_TO, target: my_nhan_tho_nom, citation: "Hằng Nga thuộc motif mỹ nhân/vầng trăng.", verified: false }

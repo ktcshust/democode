@@ -1,0 +1,119 @@
+# Plan — POC "Hành Trình Kho Báu" (vertical slice luồng Tố Nga)
+
+> Nguồn: [md/Dac_Ta_KG_va_9_Module.md](md/Dac_Ta_KG_va_9_Module.md) (§4 đặc tả module, §5 build plan).
+> Phạm vi: **chỉ POC** — một luồng Tố Nga làm thật tốt. Việc MVP gom ở §6 để không mất dấu.
+
+## 0. Định nghĩa "POC xong" (Đặc tả §5.3)
+
+Một người **chưa biết gì về văn hóa**, trong ~10 phút: (1) được NPC dẫn vào một câu Kiều →
+(2) hiểu điển Tố Nga qua đối thoại → (3) tự tap khám phá kết nối bất ngờ tới Hồ Xuân Hương →
+(4) thấy fog-of-war sáng lên một cụm mới → (5) thốt lên "ồ, hóa ra thế", **và đo được khoảnh
+khắc đó bằng Analytics**. Đạt được + đo được = POC thành công.
+
+**Chú giải trạng thái:** ✅ xong · 🟡 đang làm · ⬜ chưa làm · 🔒 bị chặn
+**Loại việc:** `[code]` · `[nội dung+expert]` · `[frontend]` · `[design]`
+
+---
+
+## 1. Đã xong (nền M10 + M1)
+
+- ✅ `[design]` Reconcile schema chuẩn — 8 node type, 13 edge type + ràng buộc endpoint ([poc/SCHEMA.md](poc/SCHEMA.md), [poc/schema/schema.yaml](poc/schema/schema.yaml))
+- ✅ `[code]` M10 pipeline: authoring YAML → validate (schema/endpoint/citation/quality gate) → load ([poc/src/validate.py](poc/src/validate.py))
+- ✅ `[code]` M1 engine: neighborhood · path-finding · subgraph · export `build/graph.json` ([poc/src/kg.py](poc/src/kg.py))
+- ✅ `[nội dung+expert]` Seed đoạn mở đầu Kiều: **31 node / 47 edge**, density 3.03, 2 cụm theme — UC2 tìm đúng aha path Kiều → Tố Nga → Hồ Xuân Hương
+- ⚠️ Còn nợ: **0/31 node verified**, 2 aha edge `CẦN KIỂM CHỨNG`, cụm "Hồng nhan bạc mệnh" chưa có aha edge → xử lý ở GĐ1
+
+---
+
+## 2. Tổng quan việc còn lại
+
+| Giai đoạn | Module | Trạng thái | Phụ thuộc |
+|---|---|---|---|
+| GĐ1 | Hoàn thiện M10 + M1 + **M2 (RAG)** | ⬜ | — |
+| GĐ2 | **M4 Scholar Agent** | ⬜ | M2, M1 |
+| GĐ3 | **M3 Discovery Map UI** | ⬜ | M1, M4 |
+| GĐ4 | **M5 NPC** + **M9 Guard** + **M11 Analytics** | ⬜ | M4, M1 |
+| GĐ5 | Polish + onboarding nhẹ + demo | ⬜ | tất cả |
+
+---
+
+## 3. Chi tiết theo giai đoạn
+
+### GĐ1 — Hoàn thiện nền dữ liệu (tương ứng "Tuần 1" của doc)
+
+- 🟡 `[nội dung+expert]` **T1.1 — Mở rộng seed lên ~50 node / ~120 edge** (Đặc tả §3.1). *Đã làm:* đoạn mở đầu Kiều câu 1–20 → 31 node / 47 edge, density 3.03, thêm cụm "Hồng nhan bạc mệnh" (`poc/content/kieu_opening.yaml`). *Còn:* tới ~50 node; **Vòng 2 cross-author edges** (cần expert) để cụm Hồng nhan bạc mệnh có aha edge. *Mở (cho expert):* "10 câu đầu" hiểu là 10 câu hay trọn đoạn giới thiệu (20 câu)?
+- ⬜ `[nội dung+expert]` **T1.2 — Vòng kiểm chứng chuyên gia**: duyệt từng node/edge → set `verified: true`; **chốt bài thơ cụ thể** cho 2 aha edge đang `CẦN KIỂM CHỨNG`. *Đây là blocker chất lượng quan trọng nhất.*
+- ⬜ `[code]` **T1.3 — M2 Content & Retrieval (RAG)**: layered content store (Hán gốc / dịch nghĩa / cách dùng) mỗi node; hybrid retrieval **BM25 + semantic (multilingual-e5-large)**; citation tracking; chunking/embedding. Stack POC: Qdrant local hoặc FAISS in-memory.
+  - *Acceptance (doc):* truy xuất đúng nội dung + citation cho 50 node; hybrid vượt pure-semantic trên từ Hán-Việt.
+- ⬜ `[code]` **T1.4 — Vá nốt M1**: edge typing/filtering theo loại quan hệ + xác nhận query < 200ms trên 50 node (hiện đã đạt với 10 node).
+  - *Acceptance (doc):* neighborhood + path-finding đúng trên 50 node, < 200ms.
+
+### GĐ2 — M4 Scholar Agent (tương ứng "Tuần 2")
+
+- ⬜ `[code]` RAG-powered Q&A trên corpus; **citation enforcement** (mọi khẳng định gắn nguồn); adaptive depth theo level user; cross-reference dị bản & truy nguyên điển.
+- ⬜ `[design]` Quyết định LLM: Claude Sonnet + RAG chain. **Cần API key + theo dõi chi phí** (xem §6 cache: pre-compute nội dung node tĩnh 1 lần).
+  - *Acceptance (doc):* trả lời chính xác có citation cho 20 câu hỏi test, không hallucinate (M9 verify).
+
+### GĐ3 — M3 Discovery Map UI ("Tuần 3–4") — *ngôi sao của demo, đầu tư nhiều nhất*
+
+- ⬜ `[frontend]` React + **D3.js force-directed** đọc `poc/build/graph.json`; physics simulation; cluster gravity theo theme.
+- ⬜ `[frontend]` 3 trạng thái node (discovered / frontier nhấp nháy / hidden); **animation reveal edge mới** (khoảnh khắc aha); pan/zoom/tap.
+- ⬜ `[frontend]` Lưu & load bản đồ cá nhân giữa session.
+  - *Acceptance (doc):* render 50 node mượt, tap reveal hoạt động, animation edge mới rõ, bản đồ lưu được.
+  - *Rủi ro (doc §8):* "Map UI làm nhẹ tay → demo không wow" — animation reveal phải đẹp.
+
+### GĐ4 — M5 NPC + M9 Guard + M11 Analytics ("Tuần 5")
+
+- ⬜ `[code]` **M5 Narrator/NPC**: 2–3 persona (cô thư sinh, ông lão câu cá…); dialogue in-character grounded trong fact của M4; curiosity hook dẫn sang node khác.
+  - *Acceptance:* 3 NPC giữ persona nhất quán, không sai fact, tạo được hook.
+  - *Rủi ro (doc §8):* bỏ M5 → thành "wiki có graph", không phải game → **bắt buộc POC**.
+- ⬜ `[code]` **M9 Guard Agent**: fact-check output Scholar/Narrator đối chiếu KG; flag anachronism; phát hiện hallucination; citation verify (Claude Haiku, chạy song song). *Đây cũng là lớp kiểm tra thứ 2 cho quality gate.*
+  - *Acceptance:* bắt ≥ 90% lỗi fact cố tình cài vào test set.
+- ⬜ `[code]` **M11 Analytics**: event tracking (node view, edge reveal, NPC interaction, drop-off); **aha-moment funnel**; đo **time-to-first-aha**; dashboard nội bộ.
+  - *Acceptance:* track full funnel 1 phiên, đo được time-to-first-aha.
+
+### GĐ5 — Polish + Demo ("Tuần 6")
+
+- ⬜ `[code]` **Onboarding nhẹ (NPC-led)** đưa người dửng dưng vào đúng slice Tố Nga. *Lưu ý: đây KHÔNG phải M8 đầy đủ (M8 cá nhân hóa/profile là MVP) — chỉ một lối vào kịch bản sẵn để thỏa tiêu chí "người chưa biết gì" của §5.3.*
+- ⬜ Ghép luồng Tố Nga end-to-end mượt; đo time-to-first-aha qua M11; chuẩn bị kịch bản demo.
+- ⬜ Chạy thử với người thật chưa biết gì về văn hóa → xác nhận đạt 5 bước §5.3.
+
+---
+
+## 4. Cross-cutting (làm dần, không thuộc một GĐ)
+
+- ⬜ `[code]` **Chiến lược cache/chi phí** (doc §6): pre-compute + verify sẵn nội dung Scholar cho mọi node khi nạp KG (chạy offline 1 lần); cache theo node; prompt caching. Mục tiêu latency < 2s/tương tác.
+- ⬜ `[code]` **CI gate**: chạy `validate.py` tự động, fail nếu có lỗi schema/citation trước khi merge content.
+- ⬜ `[code]` Test tối thiểu cho M1/M10 (query đúng, validator bắt lỗi cố ý).
+- ⬜ `[design]` Cân nhắc `git init` cho repo (hiện chưa phải git repo) để version-control content + code.
+
+---
+
+## 5. Rủi ro & chặn (doc §8 + thực tế)
+
+| Rủi ro | Mức | Giảm thiểu |
+|---|---|---|
+| **Throughput nội dung + chuyên gia** (nút thắt #1) | Cao | Có cộng tác viên chuyên môn từ đầu; seed "nhỏ mà dày" thay vì rộng |
+| Claim chưa nguồn ("47 bài", aha edge HXH) | Cao | Đã gắn cờ `CẦN KIỂM CHỨNG`; expert chốt bài cụ thể, không bịa |
+| Map UI không "wow" | Cao | Đầu tư M3 nhiều nhất; animation reveal đẹp |
+| Chi phí/độ trễ LLM | Trung | Cache nội dung tĩnh; model nhỏ cho Narrator/Guard |
+| Cần API key Claude (Sonnet/Haiku) | Trung | Chuẩn bị trước GĐ2 |
+
+---
+
+## 6. Sau POC — MVP (để không mất dấu, KHÔNG làm bây giờ)
+
+- Module: **M6 Director · M7 Player State · M8 Onboarding cá nhân hóa · M12 User/Session** (Đặc tả §5.1).
+- **Creation Layer** (visual novel studio, UGC) · **Living Archive** (digital twin nghệ nhân).
+- **Mở rộng mảng văn hóa** (cổ phục/lễ hội/âm nhạc…) — chỉ thêm node/edge type + data, không xây lại (Đặc tả §4.4).
+- **Data Science engine**: offline cultural insight + online player modeling (Report §3).
+
+---
+
+## 7. Bước kế tiếp ngay (đề xuất)
+
+Hai hướng song song được:
+1. **Mở rộng seed lên ~50 node** (T1.1) — đẩy density qua mốc, làm cụm đủ dày để fog-of-war "sáng vùng". *Việc nội dung, mình làm được phần khung; phần fact cần expert duyệt.*
+2. **Dựng M2 (RAG) + M4 (Scholar)** (T1.3 + GĐ2) đọc `build/graph.json` để trả lời có citation — *việc code, mình tự chạy được, nhưng cần API key Claude cho phần agent.*
+
+> Khuyến nghị: làm **(1) trước** để có đủ dữ liệu thật cho (2) test — đúng nguyên tắc "không có data thì không test được gì".

@@ -1,0 +1,128 @@
+# Seed dữ liệu POC — slice "Tố Nga" (Hình 3 của Đặc tả §2.4).
+# Quy ước trung thực:
+#   - verified: false cho TẤT CẢ — vì chưa có chuyên gia văn hóa duyệt (quality gate §3.3 đòi 100% true).
+#   - citation trỏ NGUỒN THẬT. Chỗ nào mình không chắc nguồn cụ thể -> ghi rõ "CẦN KIỂM CHỨNG", KHÔNG bịa.
+#   - Claim trung tâm của demo (Hồ Xuân Hương dùng điển Tố Nga một cách mỉa mai) đang là
+#     CẦN KIỂM CHỨNG — chính là vấn đề "47 bài thơ Nôm" mình đã nêu. Để expert chốt bài thơ cụ thể.
+
+meta:
+  name: "Slice Tố Nga"
+  scope: poc
+  description: "Vertical slice POC quanh câu Kiều 'Đầu lòng hai ả tố nga'"
+
+nodes:
+  - id: truyen_kieu
+    type: Work
+    attrs:
+      title: "Truyện Kiều"
+      author: "Nguyễn Du"
+      period: "Lê mạt – Nguyễn sơ (cuối TK18 – đầu TK19)"
+      genre: "truyện thơ Nôm (lục bát)"
+      original_language: "chữ Nôm"
+    citation: "Nguyễn Du, Truyện Kiều (bản chú giải Đào Duy Anh)."
+    verified: false
+
+  - id: verse_0015
+    type: Verse
+    attrs:
+      text: "Đầu lòng hai ả tố nga"
+      line_number: 15
+      position_in_work: "Phần mở đầu — giới thiệu hai chị em Thúy Kiều, Thúy Vân"
+      notes: "'hai ả tố nga' = hai người con gái đẹp, chỉ Thúy Kiều và Thúy Vân."
+    citation: "Truyện Kiều, câu 15 (bản Đào Duy Anh); câu 16: 'Thúy Kiều là chị em là Thúy Vân'."
+    verified: false
+
+  - id: to_nga
+    type: Allusion
+    attrs:
+      name: "Tố Nga"
+      original_meaning: "Tên gọi khác của Hằng Nga (素娥) — nữ thần mặt trăng."
+      vn_derived_meaning: "Người con gái đẹp; mỹ nhân."
+      popularity: "cao — điển quen trong thơ Nôm cổ điển"
+    citation: "Từ điển điển cố văn học, mục 'Tố Nga' / 'Hằng Nga'."
+    verified: false
+
+  - id: hang_nga
+    type: Source
+    attrs:
+      han_text: "嫦娥"
+      translation: "Hằng Nga — nữ thần mặt trăng trong thần thoại Trung Hoa."
+      origin: "Tích 'Hằng Nga bôn nguyệt' (Hằng Nga bay lên cung trăng)."
+    citation: "Thần thoại Trung Hoa; tích chép trong Hoài Nam Tử (淮南子) — CẦN KIỂM CHỨNG xuất xứ chính xác."
+    verified: false
+
+  - id: ve_dep_ly_tuong
+    type: Concept
+    attrs:
+      name: "Vẻ đẹp lý tưởng"
+      definition: "Hình mẫu vẻ đẹp lý tưởng của người phụ nữ trong văn học cổ điển."
+      category: "aesthetic"
+    citation: "Phạm trù phân tích (curatorial) — không phải trích dẫn văn bản gốc."
+    verified: false
+
+  - id: nguyen_du
+    type: Author
+    attrs:
+      name: "Nguyễn Du"
+      period: "1765–1820"
+      style: "trữ tình, dùng điển cố Hán nhuần nhuyễn trong thơ Nôm"
+      notable_works: "Truyện Kiều, Văn tế thập loại chúng sinh"
+    citation: "Tiểu sử Nguyễn Du — kiến thức phổ thông văn học sử."
+    verified: false
+
+  - id: ho_xuan_huong
+    type: Author
+    attrs:
+      name: "Hồ Xuân Hương"
+      period: "cuối TK18 – đầu TK19"
+      style: "trào phúng, dùng điển và hình ảnh nữ giới với giọng đối lập/mỉa mai"
+      notable_works: "thơ Nôm truyền tụng"
+    citation: "Tiểu sử Hồ Xuân Hương — kiến thức phổ thông văn học sử."
+    verified: false
+
+  - id: thuy_kieu
+    type: Character
+    attrs:
+      name: "Thúy Kiều"
+      role: "nhân vật chính"
+      description: "Người chị trong 'hai ả tố nga'."
+      appears_in: "Truyện Kiều"
+    citation: "Truyện Kiều, câu 15–16 (bản Đào Duy Anh)."
+    verified: false
+
+  - id: thuy_van
+    type: Character
+    attrs:
+      name: "Thúy Vân"
+      role: "em gái Thúy Kiều"
+      description: "Người em trong 'hai ả tố nga'."
+      appears_in: "Truyện Kiều"
+    citation: "Truyện Kiều, câu 15–16 (bản Đào Duy Anh)."
+    verified: false
+
+  - id: my_nhan_tho_nom
+    type: Theme
+    attrs:
+      name: "Mỹ nhân trong thơ Nôm"
+      description: "Cụm chủ đề: cách các tác giả thơ Nôm khắc họa/viện dẫn vẻ đẹp nữ giới."
+    citation: "Cụm chủ đề curatorial — gom nhóm để fog-of-war 'sáng' theo vùng."
+    verified: false
+
+edges:
+  - { source: truyen_kieu, type: CONTAINS,      target: verse_0015,      citation: "Truyện Kiều, câu 15.", verified: false }
+  - { source: truyen_kieu, type: WRITTEN_BY,    target: nguyen_du,       citation: "Tác giả Truyện Kiều là Nguyễn Du.", verified: false }
+  - { source: verse_0015,  type: USES_ALLUSION, target: to_nga,          citation: "'tố nga' trong câu 15 là điển chỉ người đẹp.", verified: false }
+  - { source: verse_0015,  type: DESCRIBES,     target: thuy_kieu,       citation: "'hai ả tố nga' = Kiều và Vân (câu 15–16).", verified: false }
+  - { source: verse_0015,  type: DESCRIBES,     target: thuy_van,        citation: "'hai ả tố nga' = Kiều và Vân (câu 15–16).", verified: false }
+  - { source: to_nga,      type: DERIVED_FROM,  target: hang_nga,        citation: "Tố Nga (素娥) là tên khác của Hằng Nga (嫦娥).", verified: false }
+  - { source: to_nga,      type: SYMBOLIZES,    target: ve_dep_ly_tuong, citation: "Điển Tố Nga biểu trưng vẻ đẹp lý tưởng.", verified: false }
+  - { source: hang_nga,    type: SYMBOLIZES,    target: ve_dep_ly_tuong, citation: "Hình tượng Hằng Nga gắn với cái đẹp/sự thanh khiết.", verified: false }
+
+  # --- AHA EDGE: claim trung tâm của demo. CHƯA xác minh — để expert chốt bài thơ cụ thể. ---
+  - { source: to_nga,        type: ALSO_USED_BY,   target: ho_xuan_huong,   citation: "CẦN KIỂM CHỨNG — bài thơ cụ thể của Hồ Xuân Hương dùng điển Tố Nga chưa được xác định.", verified: false }
+  - { source: ho_xuan_huong, type: CONTRASTS_WITH, target: ve_dep_ly_tuong, citation: "CẦN KIỂM CHỨNG — giọng mỉa mai của HXH với mô-típ 'mỹ nhân' cần dẫn chứng văn bản.", verified: false }
+
+  - { source: to_nga,          type: BELONGS_TO, target: my_nhan_tho_nom, citation: "Gom cụm curatorial.", verified: false }
+  - { source: thuy_kieu,       type: BELONGS_TO, target: my_nhan_tho_nom, citation: "Gom cụm curatorial.", verified: false }
+  - { source: thuy_van,        type: BELONGS_TO, target: my_nhan_tho_nom, citation: "Gom cụm curatorial.", verified: false }
+  - { source: ve_dep_ly_tuong, type: BELONGS_TO, target: my_nhan_tho_nom, citation: "Gom cụm curatorial.", verified: false }

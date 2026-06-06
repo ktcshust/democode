@@ -1,0 +1,46 @@
+# Schema chuẩn POC — bản máy đọc. Đồng bộ với ../SCHEMA.md
+# Validator (src/validate.py) và loader (src/kg.py) đọc file này.
+# Phạm vi: POC (Truyện Kiều / luồng Tố Nga). Mảng MVP để ở cuối, scope=mvp.
+
+version: 1
+
+# --- Node types ---------------------------------------------------------------
+node_types:
+  Work:        { vi: "Tác phẩm",          required: [title],               optional: [author, period, genre, original_language] }
+  Verse:       { vi: "Câu thơ",           required: [text, line_number],   optional: [position_in_work, notes] }
+  Allusion:    { vi: "Điển tích",         required: [name, original_meaning], optional: [vn_derived_meaning, popularity] }
+  Source:      { vi: "Nguồn Hán",         required: [han_text, translation], optional: [origin] }
+  Concept:     { vi: "Khái niệm",         required: [definition],          optional: [category] }
+  Author:      { vi: "Tác giả",           required: [name],                optional: [period, style, notable_works] }
+  Character:   { vi: "Nhân vật",          required: [name],                optional: [role, description, appears_in] }
+  Theme:       { vi: "Cụm chủ đề/Motif",  required: [name],                optional: [description] }
+
+# --- Edge types: endpoints hợp lệ là danh sách [source_type, target_type] -----
+edge_types:
+  DERIVED_FROM:   { group: nguon_goc, endpoints: [[Allusion, Source]] }
+  VARIANT_OF:     { group: nguon_goc, endpoints: [[Verse, Verse], [Work, Work]] }
+  INSPIRED_BY:    { group: nguon_goc, endpoints: [[Work, Work], [Work, Source], [Author, Author]] }
+  EVOLVED_INTO:   { group: nguon_goc, endpoints: [[Source, Allusion], [Allusion, Allusion]] }
+
+  CONTAINS:       { group: ngu_canh,  endpoints: [[Work, Verse]] }
+  USES_ALLUSION:  { group: ngu_canh,  endpoints: [[Verse, Allusion]] }
+  WRITTEN_BY:     { group: ngu_canh,  endpoints: [[Work, Author]] }
+  DESCRIBES:      { group: ngu_canh,  endpoints: [[Verse, Character]] }
+
+  SYMBOLIZES:     { group: y_nghia,   endpoints: [[Allusion, Concept], [Source, Concept]] }
+  ALSO_USED_BY:   { group: y_nghia,   endpoints: [[Allusion, Author]], aha: true }
+  CONTRASTS_WITH: { group: y_nghia,   endpoints: [[Author, Concept], [Author, Author]], aha: true }
+  BELONGS_TO:     { group: y_nghia,   endpoints: [[Allusion, Theme], [Verse, Theme], [Concept, Theme], [Character, Theme], [Source, Theme]] }
+  MODERNIZED_AS:  { group: y_nghia,   endpoints: [[Allusion, Work], [Allusion, Concept]] }
+
+# --- Quality gate (Đặc tả §3.3) -----------------------------------------------
+quality_gate:
+  min_avg_degree: 3          # trung bình >= 3 edge/node
+  forbid_isolated: true      # không node cô lập
+  require_citation: true     # mọi node/edge phải có citation (thiếu = lỗi)
+  aha_edge_per_theme: true   # mỗi cụm Theme cần >=1 aha edge
+
+# --- Dự phòng MVP (loader/validator bỏ qua khi mode=poc) ----------------------
+mvp_reserved:
+  node_types: [Costume, Festival, Music, Location, TimePeriod]
+  edge_types: [WORN_DURING, PERFORMED_AT, USED_IN, WORSHIPPED_AT]

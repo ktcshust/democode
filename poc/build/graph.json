@@ -1,0 +1,474 @@
+{
+  "nodes": [
+    {
+      "id": "verse_0001",
+      "type": "Verse",
+      "label": "Trăm năm trong cõi người ta",
+      "verified": false
+    },
+    {
+      "id": "verse_0002",
+      "type": "Verse",
+      "label": "Chữ tài chữ mệnh khéo là ghét nhau",
+      "verified": false
+    },
+    {
+      "id": "verse_0003",
+      "type": "Verse",
+      "label": "Trải qua một cuộc bể dâu",
+      "verified": false
+    },
+    {
+      "id": "verse_0006",
+      "type": "Verse",
+      "label": "Trời xanh quen thói má hồng đánh ghen",
+      "verified": false
+    },
+    {
+      "id": "verse_0008",
+      "type": "Verse",
+      "label": "Phong tình cổ lục còn truyền sử xanh",
+      "verified": false
+    },
+    {
+      "id": "verse_0011",
+      "type": "Verse",
+      "label": "Có nhà viên ngoại họ Vương",
+      "verified": false
+    },
+    {
+      "id": "verse_0014",
+      "type": "Verse",
+      "label": "Vương Quan là chữ, nối dòng nho gia",
+      "verified": false
+    },
+    {
+      "id": "verse_0016",
+      "type": "Verse",
+      "label": "Thúy Kiều là chị em là Thúy Vân",
+      "verified": false
+    },
+    {
+      "id": "verse_0017",
+      "type": "Verse",
+      "label": "Mai cốt cách tuyết tinh thần",
+      "verified": false
+    },
+    {
+      "id": "verse_0019",
+      "type": "Verse",
+      "label": "Vân xem trang trọng khác vời",
+      "verified": false
+    },
+    {
+      "id": "verse_0020",
+      "type": "Verse",
+      "label": "Khuôn trăng đầy đặn nét ngài nở nang",
+      "verified": false
+    },
+    {
+      "id": "be_dau",
+      "type": "Allusion",
+      "label": "Bể dâu",
+      "verified": false
+    },
+    {
+      "id": "thuong_hai_tang_dien",
+      "type": "Source",
+      "label": "滄海桑田",
+      "verified": false
+    },
+    {
+      "id": "kim_van_kieu_truyen",
+      "type": "Work",
+      "label": "Kim Vân Kiều truyện",
+      "verified": false
+    },
+    {
+      "id": "thanh_tam_tai_nhan",
+      "type": "Author",
+      "label": "Thanh Tâm Tài Nhân",
+      "verified": false
+    },
+    {
+      "id": "tai_menh_tuong_do",
+      "type": "Concept",
+      "label": "Tài mệnh tương đố",
+      "verified": false
+    },
+    {
+      "id": "hong_nhan_bac_menh",
+      "type": "Concept",
+      "label": "Hồng nhan bạc mệnh",
+      "verified": false
+    },
+    {
+      "id": "vo_thuong",
+      "type": "Concept",
+      "label": "Vô thường / biến thiên",
+      "verified": false
+    },
+    {
+      "id": "vuong_vien_ngoai",
+      "type": "Character",
+      "label": "Vương viên ngoại",
+      "verified": false
+    },
+    {
+      "id": "vuong_quan",
+      "type": "Character",
+      "label": "Vương Quan",
+      "verified": false
+    },
+    {
+      "id": "hong_nhan_bac_menh_theme",
+      "type": "Theme",
+      "label": "Hồng nhan bạc mệnh",
+      "verified": false
+    },
+    {
+      "id": "truyen_kieu",
+      "type": "Work",
+      "label": "Truyện Kiều",
+      "verified": false
+    },
+    {
+      "id": "verse_0015",
+      "type": "Verse",
+      "label": "Đầu lòng hai ả tố nga",
+      "verified": false
+    },
+    {
+      "id": "to_nga",
+      "type": "Allusion",
+      "label": "Tố Nga",
+      "verified": false
+    },
+    {
+      "id": "hang_nga",
+      "type": "Source",
+      "label": "嫦娥",
+      "verified": false
+    },
+    {
+      "id": "ve_dep_ly_tuong",
+      "type": "Concept",
+      "label": "Vẻ đẹp lý tưởng",
+      "verified": false
+    },
+    {
+      "id": "nguyen_du",
+      "type": "Author",
+      "label": "Nguyễn Du",
+      "verified": false
+    },
+    {
+      "id": "ho_xuan_huong",
+      "type": "Author",
+      "label": "Hồ Xuân Hương",
+      "verified": false
+    },
+    {
+      "id": "thuy_kieu",
+      "type": "Character",
+      "label": "Thúy Kiều",
+      "verified": false
+    },
+    {
+      "id": "thuy_van",
+      "type": "Character",
+      "label": "Thúy Vân",
+      "verified": false
+    },
+    {
+      "id": "my_nhan_tho_nom",
+      "type": "Theme",
+      "label": "Mỹ nhân trong thơ Nôm",
+      "verified": false
+    }
+  ],
+  "links": [
+    {
+      "source": "verse_0001",
+      "target": "hong_nhan_bac_menh_theme",
+      "type": "BELONGS_TO",
+      "verified": false
+    },
+    {
+      "source": "verse_0002",
+      "target": "hong_nhan_bac_menh_theme",
+      "type": "BELONGS_TO",
+      "verified": false
+    },
+    {
+      "source": "verse_0003",
+      "target": "be_dau",
+      "type": "USES_ALLUSION",
+      "verified": false
+    },
+    {
+      "source": "verse_0003",
+      "target": "hong_nhan_bac_menh_theme",
+      "type": "BELONGS_TO",
+      "verified": false
+    },
+    {
+      "source": "verse_0006",
+      "target": "hong_nhan_bac_menh_theme",
+      "type": "BELONGS_TO",
+      "verified": false
+    },
+    {
+      "source": "verse_0011",
+      "target": "vuong_vien_ngoai",
+      "type": "DESCRIBES",
+      "verified": false
+    },
+    {
+      "source": "verse_0014",
+      "target": "vuong_quan",
+      "type": "DESCRIBES",
+      "verified": false
+    },
+    {
+      "source": "verse_0016",
+      "target": "thuy_kieu",
+      "type": "DESCRIBES",
+      "verified": false
+    },
+    {
+      "source": "verse_0016",
+      "target": "thuy_van",
+      "type": "DESCRIBES",
+      "verified": false
+    },
+    {
+      "source": "verse_0017",
+      "target": "thuy_kieu",
+      "type": "DESCRIBES",
+      "verified": false
+    },
+    {
+      "source": "verse_0017",
+      "target": "thuy_van",
+      "type": "DESCRIBES",
+      "verified": false
+    },
+    {
+      "source": "verse_0019",
+      "target": "thuy_van",
+      "type": "DESCRIBES",
+      "verified": false
+    },
+    {
+      "source": "verse_0020",
+      "target": "thuy_van",
+      "type": "DESCRIBES",
+      "verified": false
+    },
+    {
+      "source": "be_dau",
+      "target": "thuong_hai_tang_dien",
+      "type": "DERIVED_FROM",
+      "verified": false
+    },
+    {
+      "source": "be_dau",
+      "target": "vo_thuong",
+      "type": "SYMBOLIZES",
+      "verified": false
+    },
+    {
+      "source": "kim_van_kieu_truyen",
+      "target": "thanh_tam_tai_nhan",
+      "type": "WRITTEN_BY",
+      "verified": false
+    },
+    {
+      "source": "tai_menh_tuong_do",
+      "target": "hong_nhan_bac_menh_theme",
+      "type": "BELONGS_TO",
+      "verified": false
+    },
+    {
+      "source": "hong_nhan_bac_menh",
+      "target": "hong_nhan_bac_menh_theme",
+      "type": "BELONGS_TO",
+      "verified": false
+    },
+    {
+      "source": "vo_thuong",
+      "target": "hong_nhan_bac_menh_theme",
+      "type": "BELONGS_TO",
+      "verified": false
+    },
+    {
+      "source": "truyen_kieu",
+      "target": "verse_0001",
+      "type": "CONTAINS",
+      "verified": false
+    },
+    {
+      "source": "truyen_kieu",
+      "target": "verse_0002",
+      "type": "CONTAINS",
+      "verified": false
+    },
+    {
+      "source": "truyen_kieu",
+      "target": "verse_0003",
+      "type": "CONTAINS",
+      "verified": false
+    },
+    {
+      "source": "truyen_kieu",
+      "target": "verse_0006",
+      "type": "CONTAINS",
+      "verified": false
+    },
+    {
+      "source": "truyen_kieu",
+      "target": "verse_0008",
+      "type": "CONTAINS",
+      "verified": false
+    },
+    {
+      "source": "truyen_kieu",
+      "target": "verse_0011",
+      "type": "CONTAINS",
+      "verified": false
+    },
+    {
+      "source": "truyen_kieu",
+      "target": "verse_0014",
+      "type": "CONTAINS",
+      "verified": false
+    },
+    {
+      "source": "truyen_kieu",
+      "target": "verse_0016",
+      "type": "CONTAINS",
+      "verified": false
+    },
+    {
+      "source": "truyen_kieu",
+      "target": "verse_0017",
+      "type": "CONTAINS",
+      "verified": false
+    },
+    {
+      "source": "truyen_kieu",
+      "target": "verse_0019",
+      "type": "CONTAINS",
+      "verified": false
+    },
+    {
+      "source": "truyen_kieu",
+      "target": "verse_0020",
+      "type": "CONTAINS",
+      "verified": false
+    },
+    {
+      "source": "truyen_kieu",
+      "target": "kim_van_kieu_truyen",
+      "type": "INSPIRED_BY",
+      "verified": false
+    },
+    {
+      "source": "truyen_kieu",
+      "target": "verse_0015",
+      "type": "CONTAINS",
+      "verified": false
+    },
+    {
+      "source": "truyen_kieu",
+      "target": "nguyen_du",
+      "type": "WRITTEN_BY",
+      "verified": false
+    },
+    {
+      "source": "verse_0015",
+      "target": "to_nga",
+      "type": "USES_ALLUSION",
+      "verified": false
+    },
+    {
+      "source": "verse_0015",
+      "target": "thuy_kieu",
+      "type": "DESCRIBES",
+      "verified": false
+    },
+    {
+      "source": "verse_0015",
+      "target": "thuy_van",
+      "type": "DESCRIBES",
+      "verified": false
+    },
+    {
+      "source": "to_nga",
+      "target": "hang_nga",
+      "type": "DERIVED_FROM",
+      "verified": false
+    },
+    {
+      "source": "to_nga",
+      "target": "ve_dep_ly_tuong",
+      "type": "SYMBOLIZES",
+      "verified": false
+    },
+    {
+      "source": "to_nga",
+      "target": "ho_xuan_huong",
+      "type": "ALSO_USED_BY",
+      "verified": false
+    },
+    {
+      "source": "to_nga",
+      "target": "my_nhan_tho_nom",
+      "type": "BELONGS_TO",
+      "verified": false
+    },
+    {
+      "source": "hang_nga",
+      "target": "my_nhan_tho_nom",
+      "type": "BELONGS_TO",
+      "verified": false
+    },
+    {
+      "source": "hang_nga",
+      "target": "ve_dep_ly_tuong",
+      "type": "SYMBOLIZES",
+      "verified": false
+    },
+    {
+      "source": "ve_dep_ly_tuong",
+      "target": "my_nhan_tho_nom",
+      "type": "BELONGS_TO",
+      "verified": false
+    },
+    {
+      "source": "ho_xuan_huong",
+      "target": "ve_dep_ly_tuong",
+      "type": "CONTRASTS_WITH",
+      "verified": false
+    },
+    {
+      "source": "thuy_kieu",
+      "target": "hong_nhan_bac_menh_theme",
+      "type": "BELONGS_TO",
+      "verified": false
+    },
+    {
+      "source": "thuy_kieu",
+      "target": "my_nhan_tho_nom",
+      "type": "BELONGS_TO",
+      "verified": false
+    },
+    {
+      "source": "thuy_van",
+      "target": "my_nhan_tho_nom",
+      "type": "BELONGS_TO",
+      "verified": false
+    }
+  ]
+}
