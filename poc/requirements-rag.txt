@@ -1,0 +1,4 @@
+# RAG-thật (tùy chọn) — bật embeddings semantic cho M2 (rag.py) và discover.py.
+# Không cần API key, nhưng tải model lần đầu ~GB. Không cài thì hệ thống tự lùi về token-overlap.
+sentence-transformers>=3.0      # kéo theo torch, transformers; model: intfloat/multilingual-e5-large
+# qdrant-client>=1.7            # (MVP) thay vector index in-memory bằng Qdrant

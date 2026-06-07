@@ -36,6 +36,11 @@ khắc đó bằng Analytics**. Đạt được + đo được = POC thành côn
 - ✅ `[code]` **M9 Guard** (`poc/src/guard.py`) — fact-check cấu trúc offline: bắt **5/5 lỗi cố tình = 100%** (node/edge bịa, sai chiều, sai loại), không báo nhầm 5/5 claim đúng, cảnh báo "chưa kiểm chứng"; phần văn xuôi cắm `claude-haiku-4-5` chờ key
 - ✅ `[frontend]` **M11 Analytics** — instrument thẳng trong bản đồ M3 (panel 📊): đo **time-to-first-aha** + funnel 3 bước (mở app → khám phá → aha), lưu lịch sử phiên + TTFA trung bình (localStorage). Không cần key.
 - ✅ `[code]` **M5 Narrator/NPC** (`poc/src/narrator.py`) — 3 persona giới thiệu node **grounded từ KG** (Guard xác nhận không bịa), curiosity hook ưu tiên aha edge (Tố Nga → Hồ Xuân Hương), né khéo khi ngoài KG; StubLLM offline / `claude-haiku-4-5` chờ key. **→ Tier-1 Core Spine (M1–M5) XONG (offline).**
+- ✅ `[code]` **Bridge map↔agent** (`poc/src/server.py`) — phục vụ `web/` + `/api/{scholar,npc,guard}`; tap node trên bản đồ gọi M4/M5/M9 **live** (Stub nay, Claude khi có key). Smoke-test OK.
+- ✅ `[frontend]` **Onboarding nhẹ** (NPC chào + dẫn vào node sáng) + live-fetch có fallback baked trong bản đồ M3.
+- ✅ `[code]` **Test/CI** (`poc/tests/test_poc.py`) — **9/9 pass** (validate bắt lỗi, M1 aha-path, M2 retrieval+né out-of-KG, M9 catch-rate, M5 hook).
+- ✅ `[code]` **Edge-Discovery-lite** (`poc/src/discover.py`) — quét KG, đề xuất **candidate aha edge** (structural, hợp schema, ưu tiên xuyên cụm) → `build/candidate_edges.md` cho chuyên gia duyệt. **Chỉ đề xuất, không tự thêm** (đã bắt được 1 đề xuất *nhìn hợp lý nhưng sai* → đúng lý do cần human review). Lớp KHAI THÁC dữ liệu.
+- ✅ `[code]` **RAG-thật pipeline (e5-ready)** (`poc/src/embeddings.py`) — M2 + discover tự dùng **multilingual-e5-large** (vector index cosine) khi cài `requirements-rag.txt`; chưa cài thì lùi token-overlap (**không regress**). Đã verify đường ống e5 bằng embedder giả; **chỉ còn `pip install` + tải model ~GB** để bật semantic thật.
 - ⚠️ Còn nợ: **0/31 node verified**, 2 aha edge `CẦN KIỂM CHỨNG`, cụm "Hồng nhan bạc mệnh" chưa có aha edge → xử lý ở GĐ1
 
 ---
@@ -58,7 +63,7 @@ khắc đó bằng Analytics**. Đạt được + đo được = POC thành côn
 
 - 🟡 `[nội dung+expert]` **T1.1 — Mở rộng seed lên ~50 node / ~120 edge** (Đặc tả §3.1). *Đã làm:* câu 1–30 (mở đầu + chân dung chị em Kiều) → **45 node / 79 edge**, density 3.51, 2 cụm theme (`kieu_opening.yaml` + `kieu_portrait.yaml`). *Còn:* edge tới ~120 chủ yếu nhờ **Vòng 2 cross-author edges** (cần expert) — cũng là cái cho cụm Hồng nhan bạc mệnh một aha edge. *Mở (cho expert):* "10 câu đầu" hiểu là 10 câu hay trọn đoạn giới thiệu?
 - 🔒 `[nội dung+expert]` **T1.2 — Vòng kiểm chứng chuyên gia → đóng GATE-1**: chuyên gia duyệt từng node/edge → set `verified: true`; chốt nguồn cho **3 node + 2 edge `CẦN KIỂM CHỨNG`** (gồm bài thơ cụ thể của Hồ Xuân Hương). **Tooling đã sẵn:** `python src/review_queue.py` → sinh `build/review_queue.md` (phiếu duyệt accept/edit/reject). **Blocked-by-expert** — không phải việc code; Claude chỉ chuẩn bị phiếu, không tự duyệt.
-- 🟡 `[code]` **T1.3 — M2 Content & Retrieval (RAG)**. *Đã làm:* `poc/src/rag.py` — hybrid **BM25 + semantic-stub** (token overlap) trên attrs+citation, có citation tracking, chạy offline. *Còn (MVP):* thay semantic-stub bằng **multilingual-e5-large + Qdrant** embeddings thật; layered content store đầy đủ.
+- 🟡 `[code]` **T1.3 — M2 Content & Retrieval (RAG)**. *Đã làm:* `poc/src/rag.py` — hybrid BM25 + semantic; **pipeline e5-ready** (`embeddings.py`: vector index cosine, dùng `multilingual-e5-large` nếu cài, else token-overlap). *Còn:* `pip install -r requirements-rag.txt` + tải model ~GB để bật e5 thật; Qdrant (thay vector in-memory) để MVP; layered content store đầy đủ.
   - *Acceptance (doc):* truy xuất đúng nội dung + citation — đạt offline trên slice; "hybrid vượt pure-semantic" cần embeddings thật để đo.
 - ⬜ `[code]` **T1.4 — Vá nốt M1**: edge typing/filtering theo loại quan hệ + xác nhận query < 200ms trên 50 node (hiện đã đạt với 10 node).
   - *Acceptance (doc):* neighborhood + path-finding đúng trên 50 node, < 200ms.
@@ -89,14 +94,15 @@ khắc đó bằng Analytics**. Đạt được + đo được = POC thành côn
 
 ### GĐ5 — Polish + Demo ("Tuần 6")
 
-- ⬜ `[code]` **Onboarding nhẹ (NPC-led)** đưa người dửng dưng vào đúng slice Tố Nga. *Lưu ý: đây KHÔNG phải M8 đầy đủ (M8 cá nhân hóa/profile là MVP) — chỉ một lối vào kịch bản sẵn để thỏa tiêu chí "người chưa biết gì" của §5.3.*
-- ⬜ Ghép luồng Tố Nga end-to-end mượt; đo time-to-first-aha qua M11; chuẩn bị kịch bản demo.
-- ⬜ Chạy thử với người thật chưa biết gì về văn hóa → xác nhận đạt 5 bước §5.3.
+- 🟡 `[code]` **Onboarding nhẹ (NPC-led)** — *đã làm:* welcome modal "cô thư sinh" dẫn vào node sáng trong bản đồ M3. (Vẫn KHÔNG phải M8 đầy đủ — profile/đa luồng là MVP.)
+- 🟡 Ghép end-to-end: *đã có* bridge `server.py` nối bản đồ ↔ M4/M5/M9 live; time-to-first-aha đo bằng 📊. *Còn:* thoại Claude thật (key) + kịch bản demo.
+- 🔒 Chạy thử người thật → xác nhận 5 bước §5.3. **Chặn:** cần key + chuyên gia (xem [poc/EXTERNAL.md](poc/EXTERNAL.md)).
 
 ---
 
 ## 4. Cross-cutting (làm dần, không thuộc một GĐ)
 
+- ✅ `[code]` **Edge/Connection Discovery (lite)** — `poc/src/discover.py` (structural, offline): đề xuất candidate aha edge → `build/candidate_edges.md`, gỡ nút thắt T1.2 (expert *duyệt* thay vì *sáng tác*). Caveat small-data: 45 node tín hiệu mỏng, mạnh dần khi KG lớn. *Semantic (e5) đã wire* (dùng chung `embeddings.py` với M2) — chỉ cần cài model để bật. *(12 module = bộ máy kể; đây thuộc lớp KHAI THÁC dữ liệu — [NEXT_PLAN.md](NEXT_PLAN.md).)*
 - ⬜ `[code]` **Chiến lược cache/chi phí** (doc §6): pre-compute + verify sẵn nội dung Scholar cho mọi node khi nạp KG (chạy offline 1 lần); cache theo node; prompt caching. Mục tiêu latency < 2s/tương tác.
 - ⬜ `[code]` **CI gate**: chạy `validate.py` tự động, fail nếu có lỗi schema/citation trước khi merge content.
 - ⬜ `[code]` Test tối thiểu cho M1/M10 (query đúng, validator bắt lỗi cố ý).
@@ -122,6 +128,7 @@ khắc đó bằng Analytics**. Đạt được + đo được = POC thành côn
 - **Creation Layer** (visual novel studio, UGC) · **Living Archive** (digital twin nghệ nhân).
 - **Mở rộng mảng văn hóa** (cổ phục/lễ hội/âm nhạc…) — chỉ thêm node/edge type + data, không xây lại (Đặc tả §4.4).
 - **Data Science engine**: offline cultural insight + online player modeling (Report §3).
+- **Lớp KHAI THÁC dữ liệu** (ngoài 12 module *trải nghiệm*): Edge/Connection Discovery · Insight/Mining (DS offline) · Multimodal (ảnh/âm thanh) · Feedback→curation · Provenance/dị bản. *12 module = bộ máy KỂ; đây là bộ máy KHAI THÁC.* Chi tiết + phase + cái nào POC-able: [NEXT_PLAN.md](NEXT_PLAN.md).
 
 ---
 
@@ -132,3 +139,6 @@ Hai hướng song song được:
 2. **Dựng M2 (RAG) + M4 (Scholar)** (T1.3 + GĐ2) đọc `build/graph.json` để trả lời có citation — *việc code, mình tự chạy được, nhưng cần API key Claude cho phần agent.*
 
 > Khuyến nghị: làm **(1) trước** để có đủ dữ liệu thật cho (2) test — đúng nguyên tắc "không có data thì không test được gì".
+
+> 📌 **Phần phụ trợ offline đã xong** (bridge `server.py`, onboarding nhẹ, test/CI). Việc còn lại đều **cần yếu tố ngoài**:
+> xem [poc/EXTERNAL.md](poc/EXTERNAL.md) (key + chuyên gia). **Kế hoạch SAU khi xong POC** → [NEXT_PLAN.md](NEXT_PLAN.md).

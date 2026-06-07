@@ -16,6 +16,7 @@ import re
 import sys
 
 from common import force_utf8_stdout, load_content
+from embeddings import cosine, get_embedder, l2_normalize
 
 LABEL_FIELDS = ("title", "name", "text", "han_text", "definition")
 
@@ -68,6 +69,13 @@ class Retriever:
             self.tf[nid] = counts
             for t in counts:
                 self.df[t] = self.df.get(t, 0) + 1
+        # RAG-thật: có embedder -> vector hóa node (passage); None -> lùi token-overlap
+        self.embedder = get_embedder()
+        self.node_vec: dict[str, list[float]] = {}
+        if self.embedder:
+            ids = list(self.nodes)
+            vs = self.embedder.passages([node_document(self.nodes[i]) for i in ids])
+            self.node_vec = {i: l2_normalize(v) for i, v in zip(ids, vs)}
 
     def _idf(self, t: str) -> float:
         n = self.df.get(t, 0)
@@ -97,10 +105,14 @@ class Retriever:
         q_set = set(q)
         lex = {nid: self._bm25(q, nid) for nid in self.nodes}
         max_lex = max(lex.values()) if lex else 0.0
+        qvec = l2_normalize(self.embedder.query(query)) if self.embedder else None
         results = []
         for nid, node in self.nodes.items():
             lex_norm = (lex[nid] / max_lex) if max_lex else 0.0
-            sem = self._semantic_stub(q_set, set(self.docs[nid]))
+            if self.embedder:
+                sem = max(0.0, cosine(qvec, self.node_vec[nid]))   # semantic THẬT (e5)
+            else:
+                sem = self._semantic_stub(q_set, set(self.docs[nid]))  # fallback
             score = alpha * lex_norm + (1 - alpha) * sem
             if score > 0:
                 results.append({
@@ -115,7 +127,8 @@ class Retriever:
 def main() -> int:
     force_utf8_stdout()
     r = Retriever()
-    print(f"== M2 RAG demo · {r.N} node ·  hybrid = 0.7*BM25 + 0.3*overlap(stub) ==")
+    mode = "e5-semantic" if r.embedder else "overlap-stub"
+    print(f"== M2 RAG demo · {r.N} node ·  hybrid = 0.7*BM25 + 0.3*{mode} ==")
     for q in ["tố nga nghĩa là gì", "điển bể dâu", "nghiêng nước nghiêng thành", "Hồ Xuân Hương"]:
         print(f"\n[Q] {q}")
         for h in r.search(q, k=3):

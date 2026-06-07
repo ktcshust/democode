@@ -67,9 +67,26 @@
   #stats .type { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin-bottom:6px; }
   #stats b { color:var(--disc); }
   #stats .close { position:absolute; top:8px; right:12px; cursor:pointer; color:var(--muted); }
+
+  #welcome { position:fixed; inset:0; z-index:20; background:rgba(8,9,20,.8); display:flex; align-items:center; justify-content:center; }
+  #welcome .card { max-width:430px; margin:16px; background:#191b34; border:1px solid #343862; border-radius:16px; padding:26px; }
+  #welcome .who { color:var(--front); font-size:12px; text-transform:uppercase; letter-spacing:.6px; margin-bottom:8px; }
+  #welcome p { line-height:1.6; font-size:14px; margin:0; }
+  #p-live { font-size:10px; color:var(--muted); margin-top:8px; }
 </style>
 </head>
 <body>
+  <div id="welcome">
+    <div class="card">
+      <div class="who">🧑‍🎓 Cô thư sinh</div>
+      <p>Chào bạn! Đây là <b>bản đồ kho báu</b> — phần lớn còn chìm trong sương.
+         Có một câu Kiều đang <span style="color:var(--front)">sáng</span> ở giữa.
+         Chạm các điểm <span style="color:var(--front)">nhấp nháy</span> ở viền để khám phá,
+         rồi xem điều bất ngờ hiện ra…</p>
+      <button id="startBtn">Bắt đầu hành trình ✨</button>
+    </div>
+  </div>
+
   <div class="hud">
     <h1>Hành Trình Kho Báu</h1>
     <p>Chạm node <span style="color:var(--front)">nhấp nháy</span> ở viền để khám phá — sương mù sẽ sáng dần.</p>
@@ -97,6 +114,7 @@
     <div class="summary" id="p-summary"></div>
     <div id="p-badge"></div>
     <div class="cite" id="p-cite"></div>
+    <div id="p-live"></div>
   </div>
 
   <div id="stats">
@@ -227,8 +245,27 @@
       const warn = !d.verified;
       d3.select("#p-badge").html(
         `<span class="badge ${warn?'warn':'ok'}">${warn?'⚠️ chưa kiểm chứng (chờ chuyên gia)':'✓ đã kiểm chứng'}</span>`);
+      document.getElementById("p-live").textContent = "offline (nội dung baked)";
       document.getElementById("panel").style.display = "block";
+      liveEnrich(d);
       track.view();
+    }
+
+    // Khi mở qua server (python src/server.py) -> gọi M4/M5 live; mở file:// -> bỏ qua, giữ baked.
+    async function liveEnrich(d) {
+      try {
+        const [npc, sch] = await Promise.all([
+          fetch(`/api/npc?node=${encodeURIComponent(d.id)}`).then(r => r.json()),
+          fetch(`/api/scholar?q=${encodeURIComponent(d.label)}`).then(r => r.json()),
+        ]);
+        const parts = [];
+        if (npc && npc.text) parts.push(`<div style="color:var(--front)">${npc.text}</div>`);
+        if (sch && sch.text) parts.push(`<div style="margin-top:6px">${sch.text}</div>`);
+        if (parts.length) {
+          document.getElementById("p-summary").innerHTML = parts.join("");
+          document.getElementById("p-live").textContent = "● live qua server — M5 NPC + M4 Scholar";
+        }
+      } catch (e) { /* file:// hoặc chưa chạy server -> giữ nội dung baked */ }
     }
 
     let toastT;
@@ -276,6 +313,7 @@
       const el = document.getElementById("stats");
       el.style.display = el.style.display === "block" ? "none" : "block";
     });
+    d3.select("#startBtn").on("click", () => { document.getElementById("welcome").style.display = "none"; });
 
     d3.select("#reset").on("click", () => {
       discovered = new Set([START]); save();
