@@ -18,6 +18,8 @@ poc/
 │   ├── kg.py            # (b) M1 KG engine: neighborhood, path-finding, subgraph, export
 │   ├── rag.py           # (b) M2 Content & Retrieval — BM25 offline + semantic stub
 │   ├── scholar.py       # (b) M4 Scholar Agent — RAG Q&A; StubLLM offline / claude-sonnet-4-6
+│   ├── narrator.py      # (b) M5 Narrator/NPC — persona đối thoại grounded; StubLLM / claude-haiku-4-5
+│   ├── guard.py         # (b) M9 Guard — fact-check cấu trúc vs KG (offline) / claude-haiku-4-5
 │   └── review_queue.py  #     M10 §3.5 Review: sinh phiếu duyệt chuyên gia (T1.2)
 ├── build/graph.json     #     Output cho Discovery Map UI (M3) tiêu thụ — sinh bởi kg.py
 ├── build/review_queue.md#     Phiếu duyệt chuyên gia — sinh bởi review_queue.py (T1.2/GATE-1)
@@ -32,6 +34,8 @@ python src/validate.py     # gate nội dung trước khi nạp (exit !=0 nếu 
 python src/kg.py           # nạp KG + chạy 3 use case M1 + xuất build/graph.json
 python src/rag.py          # M2: demo truy vấn RAG (offline, không cần API key)
 python src/scholar.py      # M4: Scholar Q&A (StubLLM offline; tự dùng Claude nếu có ANTHROPIC_API_KEY)
+python src/narrator.py     # M5: NPC giới thiệu node qua persona (offline) + Guard grounding
+python src/guard.py        # M9: fact-check vs KG + đo catch-rate (offline)
 python src/review_queue.py # sinh phiếu duyệt chuyên gia (T1.2) -> build/review_queue.md
 ```
 
@@ -44,7 +48,10 @@ python src/review_queue.py # sinh phiếu duyệt chuyên gia (T1.2) -> build/re
 - ✅ Seed mở rộng tới **45 node / 79 edge**, density **3.51 ≥ 3.0 (đạt)** — đoạn mở đầu + chân dung chị em Kiều (câu 1–30) + 2 cụm theme (Mỹ nhân trong thơ Nôm ↔ Hồng nhan bạc mệnh, nối qua Thúy Kiều).
 - ✅ **M2 (RAG) + M4 (Scholar) chạy OFFLINE** (StubLLM, không cần API key): RAG truy xuất đúng node + citation; Scholar từ chối khi câu hỏi ngoài KG (**không bịa**). Cắm `claude-sonnet-4-6` tự động khi có `ANTHROPIC_API_KEY`.
 - ✅ **M3 Discovery Map UI** (`web/index.html`): D3 fog-of-war, aha-edge lóe sáng + toast, pan/zoom/tap, lưu/load tiến trình (localStorage). **Mở:** chạy `python src/kg.py` rồi double-click `poc/web/index.html` (offline — D3 đã vendored). Tap node nhấp nháy ở viền để khám phá.
-- ⏳ **Chờ `ANTHROPIC_API_KEY`**: M4 dùng StubLLM tới khi có key; M9 (Guard) sắp tới cũng cần. M1/M2/M3 không cần key.
+- ✅ **M5 Narrator/NPC** (`src/narrator.py`): 3 persona đối thoại **grounded từ KG** (Guard xác nhận không bịa), curiosity hook qua aha edge (Tố Nga → Hồ Xuân Hương), né khéo khi ngoài KG. → **Tier-1 Core Spine (M1–M5) đủ.**
+- ✅ **M9 Guard** (`src/guard.py`): fact-check cấu trúc offline — bắt **5/5 lỗi cố tình** (node/edge bịa, sai chiều, sai loại) = 100%, không báo nhầm claim đúng; cảnh báo "chưa kiểm chứng". Phần fact-check văn xuôi/anachronism cắm `claude-haiku-4-5` khi có key.
+- ✅ **M11 Analytics**: instrument trong bản đồ (nút **📊 Thống kê**) — đo **time-to-first-aha**, funnel 3 bước, lịch sử phiên + TTFA trung bình (localStorage). Không cần key.
+- ⏳ **Chờ `ANTHROPIC_API_KEY`**: M4 (sinh thật) + M9 (fact-check văn xuôi) + M5 (NPC) cần key. M1/M2/M3/M11 + lõi M9 không cần key.
 - ⚠️ **0/45 node, 0/79 edge đã `verified`** — chưa có chuyên gia văn hóa duyệt. Quality gate §3.3 đòi 100%.
 - ⚠️ **2 aha edge đang `CẦN KIỂM CHỨNG`** (claim Hồ Xuân Hương dùng điển Tố Nga mỉa mai) + vài node nguồn Hán
   (滄海桑田, niên đại Thanh Tâm Tài Nhân) — đây chính là vấn đề "47 bài thơ Nôm": để chuyên gia chốt **nguồn cụ thể**, KHÔNG bịa citation.

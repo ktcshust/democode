@@ -33,6 +33,9 @@ khắc đó bằng Analytics**. Đạt được + đo được = POC thành côn
 - ✅ `[nội dung+expert]` Seed đoạn mở đầu + chân dung Kiều (câu 1–30): **45 node / 79 edge**, density 3.51, 2 cụm theme — UC2 tìm đúng aha path Kiều → Tố Nga → Hồ Xuân Hương
 - ✅ `[code]` **M2 (RAG)** + **M4 (Scholar)** chạy offline (`poc/src/rag.py`, `poc/src/scholar.py`) — StubLLM, không cần API key; ClaudeLLM (`claude-sonnet-4-6`) cắm sẵn chờ key
 - ✅ `[frontend]` **M3 Discovery Map UI** (`poc/web/index.html`) — D3 fog-of-war, aha-edge lóe sáng + toast, pan/zoom/tap, lưu/load localStorage, mở `build/graph_data.js`; **chạy offline** (double-click, D3 vendored)
+- ✅ `[code]` **M9 Guard** (`poc/src/guard.py`) — fact-check cấu trúc offline: bắt **5/5 lỗi cố tình = 100%** (node/edge bịa, sai chiều, sai loại), không báo nhầm 5/5 claim đúng, cảnh báo "chưa kiểm chứng"; phần văn xuôi cắm `claude-haiku-4-5` chờ key
+- ✅ `[frontend]` **M11 Analytics** — instrument thẳng trong bản đồ M3 (panel 📊): đo **time-to-first-aha** + funnel 3 bước (mở app → khám phá → aha), lưu lịch sử phiên + TTFA trung bình (localStorage). Không cần key.
+- ✅ `[code]` **M5 Narrator/NPC** (`poc/src/narrator.py`) — 3 persona giới thiệu node **grounded từ KG** (Guard xác nhận không bịa), curiosity hook ưu tiên aha edge (Tố Nga → Hồ Xuân Hương), né khéo khi ngoài KG; StubLLM offline / `claude-haiku-4-5` chờ key. **→ Tier-1 Core Spine (M1–M5) XONG (offline).**
 - ⚠️ Còn nợ: **0/31 node verified**, 2 aha edge `CẦN KIỂM CHỨNG`, cụm "Hồng nhan bạc mệnh" chưa có aha edge → xử lý ở GĐ1
 
 ---
@@ -44,7 +47,7 @@ khắc đó bằng Analytics**. Đạt được + đo được = POC thành côn
 | GĐ1 | Hoàn thiện M10 + M1 + **M2 (RAG)** | 🟡 (M2 xong offline; T1.2 chờ expert) | — |
 | GĐ2 | **M4 Scholar Agent** | 🟡 (offline xong; chờ API key) | M2, M1 |
 | GĐ3 | **M3 Discovery Map UI** | 🟡 (UI xong offline; tap mới hiện summary, chưa gọi M4/M5 live) | M1, M4 |
-| GĐ4 | **M5 NPC** + **M9 Guard** + **M11 Analytics** | ⬜ | M4, M1 |
+| GĐ4 | **M5 NPC** + **M9 Guard** + **M11 Analytics** | 🟡 (cả 3 xong offline; thoại/văn xuôi M5+M9 chờ key) | M4, M1 |
 | GĐ5 | Polish + onboarding nhẹ + demo | ⬜ | tất cả |
 
 ---
@@ -76,13 +79,13 @@ khắc đó bằng Analytics**. Đạt được + đo được = POC thành côn
 
 ### GĐ4 — M5 NPC + M9 Guard + M11 Analytics ("Tuần 5")
 
-- ⬜ `[code]` **M5 Narrator/NPC**: 2–3 persona (cô thư sinh, ông lão câu cá…); dialogue in-character grounded trong fact của M4; curiosity hook dẫn sang node khác.
-  - *Acceptance:* 3 NPC giữ persona nhất quán, không sai fact, tạo được hook.
-  - *Rủi ro (doc §8):* bỏ M5 → thành "wiki có graph", không phải game → **bắt buộc POC**.
-- ⬜ `[code]` **M9 Guard Agent**: fact-check output Scholar/Narrator đối chiếu KG; flag anachronism; phát hiện hallucination; citation verify (Claude Haiku, chạy song song). *Đây cũng là lớp kiểm tra thứ 2 cho quality gate.*
-  - *Acceptance:* bắt ≥ 90% lỗi fact cố tình cài vào test set.
-- ⬜ `[code]` **M11 Analytics**: event tracking (node view, edge reveal, NPC interaction, drop-off); **aha-moment funnel**; đo **time-to-first-aha**; dashboard nội bộ.
-  - *Acceptance:* track full funnel 1 phiên, đo được time-to-first-aha.
+- 🟡 `[code]` **M5 Narrator/NPC**. *Đã làm:* `poc/src/narrator.py` — 3 persona nhất quán, dialogue grounded từ KG (Guard PASS = không bịa), curiosity hook qua aha edge (→ Hồ Xuân Hương), né khéo khi ngoài KG; StubLLM offline. *Còn (chờ key):* thoại tự nhiên bằng `claude-haiku-4-5`; nối M5 vào tap-node trong bản đồ M3.
+  - *Acceptance (doc):* 3 NPC nhất quán + không sai fact + tạo hook — **đạt offline**; chất lượng thoại cần LLM.
+  - *Rủi ro (doc §8):* bỏ M5 → thành "wiki có graph", không phải game → **bắt buộc POC** (nay đã có).
+- 🟡 `[code]` **M9 Guard Agent**. *Đã làm:* `poc/src/guard.py` — lõi tất định offline đối chiếu node/edge với KG (bắt bịa/sai chiều/sai loại), citation, cờ verified; `check_grounding` cho output Scholar. *Còn (chờ key):* fact-check **văn xuôi** + anachronism bằng `claude-haiku-4-5`; tích hợp gọi Guard ngay trong luồng Scholar/NPC.
+  - *Acceptance (doc):* bắt ≥ 90% lỗi fact — **đạt 100% (5/5)** cho lớp lỗi cấu trúc trên test set; lớp lỗi diễn giải cần LLM để đo.
+- 🟡 `[frontend]` **M11 Analytics**. *Đã làm:* instrument trong `poc/web/index.html` (panel 📊) — track reveal/view/aha, **time-to-first-aha**, funnel 3 bước, lịch sử phiên + TTFA trung bình (localStorage). *Còn (MVP):* drop-off/retention thật, dashboard tách riêng, gửi event về backend.
+  - *Acceptance (doc):* track full funnel + đo time-to-first-aha — **đạt offline ngay trên bản đồ**.
 
 ### GĐ5 — Polish + Demo ("Tuần 6")
 

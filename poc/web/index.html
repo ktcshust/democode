@@ -61,6 +61,12 @@
            padding:10px 18px; border-radius:30px; font-size:14px; opacity:0; transition:opacity .4s, bottom .4s;
            box-shadow:0 6px 30px rgba(255,140,80,.35); }
   #toast.show { opacity:1; bottom:80px; }
+
+  #stats { position:fixed; bottom:14px; right:14px; width:290px; z-index:6; background:rgba(22,24,46,.96);
+           border:1px solid #343862; border-radius:12px; padding:14px 16px; display:none; font-size:12px; line-height:1.7; }
+  #stats .type { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin-bottom:6px; }
+  #stats b { color:var(--disc); }
+  #stats .close { position:absolute; top:8px; right:12px; cursor:pointer; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -69,6 +75,7 @@
     <p>Chạm node <span style="color:var(--front)">nhấp nháy</span> ở viền để khám phá — sương mù sẽ sáng dần.</p>
     <div class="counter">Đã mở <b id="cnt">0</b> / <span id="tot">0</span> node</div>
     <button id="reset">↺ Bắt đầu lại</button>
+    <button id="statsBtn">📊 Thống kê</button>
   </div>
 
   <div class="legend">
@@ -90,6 +97,12 @@
     <div class="summary" id="p-summary"></div>
     <div id="p-badge"></div>
     <div class="cite" id="p-cite"></div>
+  </div>
+
+  <div id="stats">
+    <span class="close" onclick="document.getElementById('stats').style.display='none'">✕</span>
+    <div class="type">M11 · Analytics (đo phiên chơi)</div>
+    <div id="stats-body"></div>
   </div>
 
   <div id="toast"></div>
@@ -195,6 +208,7 @@
         const a = byId.get(l.source.id||l.source), b = byId.get(l.target.id||l.target);
         toast(`✨ Bất ngờ! “${a.label}” ↔ “${b.label}” (${l.type})`);
       });
+      track.reveal(newAha.length > 0);
       sim.alpha(.3).restart();
     }
 
@@ -214,6 +228,7 @@
       d3.select("#p-badge").html(
         `<span class="badge ${warn?'warn':'ok'}">${warn?'⚠️ chưa kiểm chứng (chờ chuyên gia)':'✓ đã kiểm chứng'}</span>`);
       document.getElementById("panel").style.display = "block";
+      track.view();
     }
 
     let toastT;
@@ -223,14 +238,54 @@
       clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
+    // ---- M11 Analytics (offline, localStorage) ----
+    const A_KEY = "htkb_analytics";
+    let session = { t0: Date.now(), reveals: 0, views: 0, ttfa: null, ahaCount: 0 };
+    const aHist = () => { try { return JSON.parse(localStorage.getItem(A_KEY)) || []; } catch(e){ return []; } };
+    const aSave = h => localStorage.setItem(A_KEY, JSON.stringify(h.slice(-50)));
+    const fmt = ms => ms == null ? "—" : (ms/1000).toFixed(1) + "s";
+    const track = {
+      reveal(gotAha) {
+        session.reveals++;
+        if (gotAha) {
+          session.ahaCount++;
+          if (session.ttfa === null) {
+            session.ttfa = Date.now() - session.t0;
+            const h = aHist(); h.push({ at: new Date().toISOString(), ttfa_ms: session.ttfa, reveals: session.reveals }); aSave(h);
+          }
+        }
+        renderStats();
+      },
+      view() { session.views++; renderStats(); },
+      newSession() { session = { t0: Date.now(), reveals: 0, views: 0, ttfa: null, ahaCount: 0 }; renderStats(); },
+    };
+    function renderStats() {
+      const h = aHist();
+      const avg = h.length ? h.reduce((s,x)=>s+x.ttfa_ms,0)/h.length : null;
+      const funnel = session.reveals === 0 ? "① mới mở app"
+        : session.ttfa != null ? "③ ✅ đã tới khoảnh khắc AHA" : "② 🔭 đang khám phá";
+      document.getElementById("stats-body").innerHTML =
+        `Node đã mở: <b>${session.reveals}</b> &nbsp; Xem chi tiết: <b>${session.views}</b><br>` +
+        `Aha edge: <b>${session.ahaCount}</b><br>` +
+        `<b>Time-to-first-aha: ${fmt(session.ttfa)}</b><br>` +
+        `Funnel: ${funnel}` +
+        `<hr style="border:0;border-top:1px solid #2a2e52;margin:8px 0">` +
+        `Lịch sử <b>${h.length}</b> phiên · TTFA trung bình <b>${fmt(avg)}</b>`;
+    }
+    d3.select("#statsBtn").on("click", () => {
+      const el = document.getElementById("stats");
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    });
+
     d3.select("#reset").on("click", () => {
       discovered = new Set([START]); save();
       document.getElementById("panel").style.display="none";
-      visibleAha = new Set(); render(); sim.alpha(.6).restart();
+      visibleAha = new Set(); render(); track.newSession(); sim.alpha(.6).restart();
     });
     svg.on("click", () => document.getElementById("panel").style.display="none");
 
     render();
+    renderStats();
   })();
   </script>
 </body>
